@@ -19,7 +19,33 @@ function win(p, a, b) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }
 //   0.72 .. 1.00  locked final state (runway)
 function DemoSection({ lang }) {
   const ref = React.useRef(null);
+  const isMobile = useBreakpoint();
   const p = useScrollProgress(ref);
+
+  // Mobile: bail out of the 360vh sticky choreography — the flying emails
+  // rely on fixed pixel offsets that don't fit narrow viewports. Show a
+  // static dark intro with the DigestCard below.
+  if (isMobile) {
+    return (
+      <section ref={ref} id="demo" style={{ padding: '96px 20px', background: LAND.dusk, position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: AURORA_DUSK, opacity: 0.7, pointerEvents: 'none' }} />
+        <div style={{ position: 'relative', maxWidth: 560, margin: '0 auto', color: '#fff' }}>
+          <div style={{ fontSize: 12, letterSpacing: 6, color: LAND.pink, opacity: 0.8, marginBottom: 20, fontWeight: 500 }}>
+            {t(COPY.demo.eyebrow, lang)}
+          </div>
+          <h2 style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(32px, 8vw, 52px)', fontWeight: 600, lineHeight: 1.1, letterSpacing: -1, margin: '0 0 20px', paddingBottom: '0.15em', whiteSpace: 'pre-line', background: `linear-gradient(180deg, #fff, ${LAND.pink})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            {t(COPY.demo.h2, lang)}
+          </h2>
+          <p style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 16, color: '#fff', opacity: 0.75, lineHeight: 1.7, marginBottom: 40 }}>
+            {t(COPY.demo.sub, lang)}
+          </p>
+          <div style={{ width: '100%' }}>
+            <DigestCard compact={true} />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const dwellP    = win(p, 0.00, 0.08);
   const gatherP   = win(p, 0.08, 0.30);
@@ -249,8 +275,9 @@ function SkeletonRows({ progress }) {
 // ───────────── Privacy — dark section ─────────────
 function PrivacySection({ lang }) {
   const [ref, inView] = useReveal();
+  const isMobile = useBreakpoint();
   return (
-    <section ref={ref} id="privacy" style={{ padding: '160px 32px', background: LAND.dusk, color: '#fff', position: 'relative', overflow: 'hidden' }}>
+    <section ref={ref} id="privacy" style={{ padding: isMobile ? '96px 20px' : '160px 32px', background: LAND.dusk, color: '#fff', position: 'relative', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, background: AURORA_DUSK, opacity: 0.7 }} />
       <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto', textAlign: 'center' }}>
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.pink, opacity: 0.8, marginBottom: 24, fontWeight: 500 }}>
@@ -262,7 +289,7 @@ function PrivacySection({ lang }) {
         <p style={{ ...fadeUp(inView, 200), fontFamily: '"Noto Serif SC", serif', fontSize: 20, color: '#fff', opacity: 0.75, maxWidth: 720, margin: '0 auto 72px', lineHeight: 1.7 }}>
           {t(COPY.privacy.sub, lang)}
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, maxWidth: 900, margin: '0 auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 12 : 16, maxWidth: 900, margin: '0 auto' }}>
           {COPY.privacy.points.map((pt, i) => (
             <div key={i} style={{ ...fadeUp(inView, 300 + i * 100), padding: 24, background: 'rgba(255,255,255,.06)', backdropFilter: 'blur(20px)', borderRadius: 16, border: '1px solid rgba(255,255,255,.12)' }}>
               <svg width="28" height="28" viewBox="0 0 28 28" fill="none" style={{ marginBottom: 12 }}>
@@ -281,6 +308,7 @@ function PrivacySection({ lang }) {
 // ───────────── Providers — ensemble orbit ─────────────
 function ProvidersSection({ lang }) {
   const [ref, inView] = useReveal();
+  const isMobile = useBreakpoint();
   const providers = [
     { name: 'Anthropic', model: 'claude-sonnet-4-5', fmt: 'anthropic_http', color: LAND.pinkDeep },
     { name: 'Claude Code', model: 'oauth · sonnet', fmt: 'anthropic_cli', color: LAND.pinkDeep },
@@ -292,13 +320,13 @@ function ProvidersSection({ lang }) {
     { name: 'Ollama 本地', model: 'llama3.3', fmt: 'openai_chat', color: LAND.lavender },
   ];
   return (
-    <section ref={ref} id="providers" style={{ padding: '160px 32px', background: '#fff' }}>
+    <section ref={ref} id="providers" style={{ padding: isMobile ? '96px 20px' : '160px 32px', background: '#fff' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', textAlign: 'center' }}>
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.6, marginBottom: 20, fontWeight: 500 }}>{t(COPY.providers.eyebrow, lang)}</div>
         <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 6vw, 80px)', fontWeight: 600, color: LAND.ink, lineHeight: 1.1, letterSpacing: -1.5, margin: '0 0 24px' }}>{t(COPY.providers.h2, lang)}</h2>
         <p style={{ ...fadeUp(inView, 200), fontSize: 18, color: LAND.plum, opacity: 0.8, maxWidth: 640, margin: '0 auto 72px', lineHeight: 1.7, fontFamily: '"Noto Serif SC", serif' }}>{t(COPY.providers.sub, lang)}</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: isMobile ? 12 : 16 }}>
           {providers.map((p, i) => (
             <div key={p.name} style={{
               ...fadeUp(inView, 300 + i * 60),
@@ -327,12 +355,13 @@ function ProvidersSection({ lang }) {
 // ───────────── Features grid ─────────────
 function FeaturesSection({ lang }) {
   const [ref, inView] = useReveal();
+  const isMobile = useBreakpoint();
   return (
-    <section ref={ref} id="features" style={{ padding: '160px 32px', background: '#FDFAFF' }}>
+    <section ref={ref} id="features" style={{ padding: isMobile ? '96px 20px' : '160px 32px', background: '#FDFAFF' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.6, marginBottom: 20, fontWeight: 500 }}>{t(COPY.features.eyebrow, lang)}</div>
-        <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 6vw, 80px)', fontWeight: 600, color: LAND.ink, lineHeight: 1.1, letterSpacing: -1.5, margin: '0 0 72px', whiteSpace: 'pre-line' }}>{t(COPY.features.h2, lang)}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
+        <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 6vw, 80px)', fontWeight: 600, color: LAND.ink, lineHeight: 1.1, letterSpacing: -1.5, margin: isMobile ? '0 0 40px' : '0 0 72px', whiteSpace: 'pre-line' }}>{t(COPY.features.h2, lang)}</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: isMobile ? 14 : 28 }}>
           {COPY.features.items.map((f, i) => (
             <div key={i} style={{ ...fadeUp(inView, 200 + i * 80), padding: 32, background: '#fff', borderRadius: 18, border: `1px solid ${LAND.lavender}33` }}>
               <Pansy size={28} />
@@ -349,8 +378,9 @@ function FeaturesSection({ lang }) {
 // ───────────── OpenSource CTA ─────────────
 function OpenSourceSection({ lang }) {
   const [ref, inView] = useReveal();
+  const isMobile = useBreakpoint();
   return (
-    <section ref={ref} style={{ padding: '160px 32px', background: AURORA_LANDING, textAlign: 'center' }}>
+    <section ref={ref} style={{ padding: isMobile ? '96px 20px' : '160px 32px', background: AURORA_LANDING, textAlign: 'center' }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.6, marginBottom: 20, fontWeight: 500 }}>{t(COPY.os.eyebrow, lang)}</div>
         <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(48px, 8vw, 112px)', fontWeight: 600, color: LAND.ink, lineHeight: 1.05, letterSpacing: -2, margin: '0 0 28px' }}>{t(COPY.os.h2, lang)}</h2>
@@ -367,10 +397,11 @@ function OpenSourceSection({ lang }) {
 
 // ───────────── Footer ─────────────
 function Footer({ lang }) {
+  const isMobile = useBreakpoint();
   return (
-    <footer style={{ padding: '72px 32px 40px', background: LAND.dusk, color: '#fff' }}>
+    <footer style={{ padding: isMobile ? '56px 20px 28px' : '72px 32px 40px', background: LAND.dusk, color: '#fff' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 48, marginBottom: 60 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr 1fr 1fr', gap: isMobile ? 32 : 48, marginBottom: isMobile ? 36 : 60 }}>
           <div>
             <HyacineLogo size={32} color="#fff" />
             <div style={{ marginTop: 16, fontFamily: '"Noto Serif SC", serif', fontSize: 15, color: '#fff', opacity: 0.7, lineHeight: 1.6, maxWidth: 300 }}>
@@ -406,7 +437,7 @@ function Footer({ lang }) {
             </div>
           ))}
         </div>
-        <div style={{ paddingTop: 28, borderTop: '1px solid rgba(255,255,255,.12)', display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#fff', opacity: 0.4, fontFamily: '"JetBrains Mono", monospace' }}>
+        <div style={{ paddingTop: 28, borderTop: '1px solid rgba(255,255,255,.12)', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 8 : 0, justifyContent: 'space-between', fontSize: 11, color: '#fff', opacity: 0.4, fontFamily: '"JetBrains Mono", monospace' }}>
           <span>hyacine.ai · © 2026</span>
           <a href="https://github.com/lushuyu/Hyacine" target="_blank" rel="noreferrer" style={{ color: '#fff', textDecoration: 'none' }}>github.com/lushuyu/Hyacine</a>
         </div>

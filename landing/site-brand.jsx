@@ -159,6 +159,24 @@ function useOS() {
   return os;
 }
 
+// Viewport breakpoint — true when narrower than 720px. Matched via
+// matchMedia so it updates on orientation change without throttling scroll.
+function useBreakpoint() {
+  const query = '(max-width: 720px)';
+  const [isMobile, setIsMobile] = React.useState(() => {
+    try { return typeof window !== 'undefined' && window.matchMedia(query).matches; } catch { return false; }
+  });
+  React.useEffect(() => {
+    try {
+      const mq = window.matchMedia(query);
+      const on = (e) => setIsMobile(e.matches);
+      if (mq.addEventListener) mq.addEventListener('change', on); else mq.addListener(on);
+      return () => { if (mq.removeEventListener) mq.removeEventListener('change', on); else mq.removeListener(on); };
+    } catch {}
+  }, []);
+  return isMobile;
+}
+
 // IntersectionObserver reveal hook
 function useReveal(opts = {}) {
   const ref = React.useRef(null);
@@ -229,4 +247,4 @@ function fadeUp(inView, delay = 0) {
   };
 }
 
-Object.assign(window, { LAND, AURORA_LANDING, AURORA_DUSK, COPY, t, useLang, useOS, useReveal, useScrollProgress, CountUp, fadeUp });
+Object.assign(window, { LAND, AURORA_LANDING, AURORA_DUSK, COPY, t, useLang, useOS, useBreakpoint, useReveal, useScrollProgress, CountUp, fadeUp });

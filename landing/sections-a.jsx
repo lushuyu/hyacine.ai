@@ -3,6 +3,7 @@
 // ───────────── Sticky nav ─────────────
 function Nav({ lang, setLang }) {
   const [scrolled, setScrolled] = React.useState(false);
+  const isMobile = useBreakpoint();
   React.useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
     on(); window.addEventListener('scroll', on, { passive: true });
@@ -17,9 +18,9 @@ function Nav({ lang, setLang }) {
       borderBottom: scrolled ? `1px solid ${LAND.lavender}33` : '1px solid transparent',
       transition: 'all .4s cubic-bezier(.2,.7,.2,1)',
     }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', gap: 32 }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '12px 18px' : '14px 32px', display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 32 }}>
         <HyacineLogo size={28} color={LAND.ink} />
-        <div style={{ flex: 1, display: 'flex', gap: 28, justifyContent: 'center' }}>
+        <div style={{ flex: 1, display: isMobile ? 'none' : 'flex', gap: 28, justifyContent: 'center' }}>
           {items.map(k => (
             <a key={k}
               href={k === 'docs' ? 'https://github.com/lushuyu/Hyacine#quickstart' : `#${k}`}
@@ -55,9 +56,10 @@ function Hero({ lang }) {
   // OS-aware primary CTA — mac/win/linux/other → correct COPY key
   const os = useOS();
   const ctaKey = os === 'win' ? 'cta1Alt' : os === 'linux' ? 'cta1Linux' : os === 'other' ? 'cta1Other' : 'cta1';
+  const isMobile = useBreakpoint();
 
   return (
-    <section ref={ref} style={{ position: 'relative', minHeight: '100vh', paddingTop: 120, overflow: 'hidden', background: AURORA_LANDING }}>
+    <section ref={ref} style={{ position: 'relative', minHeight: '100vh', paddingTop: isMobile ? 92 : 120, overflow: 'hidden', background: AURORA_LANDING }}>
       {/* aurora blobs — slow drift */}
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', top: '10%', left: '60%', width: 500, height: 500, borderRadius: '50%', background: `radial-gradient(circle, ${LAND.pinkDeep}44, transparent 70%)`, animation: 'hyDrift 22s ease-in-out infinite', filter: 'blur(10px)' }} />
@@ -74,7 +76,7 @@ function Hero({ lang }) {
         </div>
       ))}
 
-      <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto', padding: '80px 32px 60px', textAlign: 'center' }}>
+      <div style={{ position: 'relative', maxWidth: 1100, margin: '0 auto', padding: isMobile ? '48px 20px 44px' : '80px 32px 60px', textAlign: 'center' }}>
         <div style={{ fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.7, marginBottom: 24, fontFamily: '"Inter", sans-serif', fontWeight: 500 }}>
           {t(COPY.hero.eyebrow, lang)}
         </div>
@@ -102,8 +104,8 @@ function Hero({ lang }) {
         </div>
 
         {/* Hero visual — the digest card itself, with source emails floating in */}
-        <div style={{ marginTop: 72, position: 'relative', maxWidth: 1100, marginLeft: 'auto', marginRight: 'auto', height: 640 }}>
-          <HeroDigestStage progress={p} />
+        <div style={{ marginTop: isMobile ? 40 : 72, position: 'relative', maxWidth: 1100, marginLeft: 'auto', marginRight: 'auto', height: isMobile ? 420 : 640 }}>
+          <HeroDigestStage progress={p} isMobile={isMobile} />
         </div>
       </div>
     </section>
@@ -112,7 +114,7 @@ function Hero({ lang }) {
 
 // Hero stage: raw inbox chips on the sides → a beautifully framed DigestCard in center.
 // Scroll progress (0..1) deepens parallax; chips gently drift toward the card as you scroll.
-function HeroDigestStage({ progress = 0 }) {
+function HeroDigestStage({ progress = 0, isMobile = false }) {
   const p = Math.max(0, Math.min(1, progress));
   const ease = 1 - Math.pow(1 - p, 2);
 
@@ -135,11 +137,11 @@ function HeroDigestStage({ progress = 0 }) {
       {/* Soft glow behind card */}
       <div style={{ position: 'absolute', top: '10%', left: '50%', width: 640, height: 500, transform: 'translateX(-50%)', borderRadius: '50%', background: `radial-gradient(ellipse, ${LAND.lavender}77, transparent 70%)`, filter: 'blur(40px)', pointerEvents: 'none' }} />
 
-      {/* Side chips */}
-      {leftChips.map((c, i) => (
+      {/* Side chips — hidden on mobile where there's no room for them */}
+      {!isMobile && leftChips.map((c, i) => (
         <SourceChip key={'L' + i} side="left" {...c} p={ease} delay={i * 0.06} />
       ))}
-      {rightChips.map((c, i) => (
+      {!isMobile && rightChips.map((c, i) => (
         <SourceChip key={'R' + i} side="right" {...c} p={ease} delay={i * 0.06} />
       ))}
 
@@ -147,7 +149,7 @@ function HeroDigestStage({ progress = 0 }) {
       <div style={{
         position: 'absolute', top: 0, left: '50%',
         transform: `translateX(-50%) translateY(${-p * 20}px)`,
-        width: 'min(620px, 62%)',
+        width: isMobile ? 'min(360px, 92%)' : 'min(620px, 62%)',
         transition: 'transform .15s linear',
       }}>
         <DigestCard compact={true} />
@@ -191,8 +193,9 @@ function SourceChip({ side, y, label, sub, hint, rot, p, delay }) {
 // ───────────── Problem ─────────────
 function ProblemSection({ lang }) {
   const [ref, inView] = useReveal();
+  const isMobile = useBreakpoint();
   return (
-    <section ref={ref} style={{ padding: '160px 32px', background: '#fff' }}>
+    <section ref={ref} style={{ padding: isMobile ? '96px 20px' : '160px 32px', background: '#fff' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.6, marginBottom: 20, fontWeight: 500 }}>
           {t(COPY.problem.eyebrow, lang)}
@@ -200,10 +203,10 @@ function ProblemSection({ lang }) {
         <h2 style={{
           ...fadeUp(inView, 100),
           fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 6vw, 80px)', fontWeight: 600,
-          color: LAND.ink, lineHeight: 1.1, letterSpacing: -1.5, margin: '0 0 80px', whiteSpace: 'pre-line',
+          color: LAND.ink, lineHeight: 1.1, letterSpacing: -1.5, margin: isMobile ? '0 0 48px' : '0 0 80px', whiteSpace: 'pre-line',
         }}>{t(COPY.problem.h2, lang)}</h2>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 40 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: isMobile ? 44 : 40 }}>
           {[
             { n: 121, s: '', col: LAND.pinkDeep, lab: COPY.problem.stat1Label, sub: COPY.problem.stat1Sub },
             { n: 2.6, s: 'h', col: LAND.lavenderDeep, lab: COPY.problem.stat2Label, sub: COPY.problem.stat2Sub, dec: 1 },
@@ -219,7 +222,7 @@ function ProblemSection({ lang }) {
           ))}
         </div>
 
-        <div style={{ ...fadeUp(inView, 600), marginTop: 100, fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(24px, 3vw, 36px)', color: LAND.plum, textAlign: 'center', fontWeight: 500, letterSpacing: -0.5 }}>
+        <div style={{ ...fadeUp(inView, 600), marginTop: isMobile ? 56 : 100, fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(22px, 4vw, 36px)', color: LAND.plum, textAlign: 'center', fontWeight: 500, letterSpacing: -0.5 }}>
           {t(COPY.problem.kicker, lang)}
         </div>
       </div>
@@ -235,8 +238,54 @@ function ProblemSection({ lang }) {
 // Each window maps to its own local progress (0..1) so animations play smoothly.
 function HowItWorks({ lang }) {
   const ref = React.useRef(null);
+  const isMobile = useBreakpoint();
   const p = useScrollProgress(ref);
 
+  const steps = [
+    { t: COPY.how.s1Title, b: COPY.how.s1Body, color: LAND.pinkDeep },
+    { t: COPY.how.s2Title, b: COPY.how.s2Body, color: LAND.lavenderDeep },
+    { t: COPY.how.s3Title, b: COPY.how.s3Body, color: LAND.skyDeep },
+  ];
+
+  // Mobile: the 480vh sticky + scroll-driven visualization is unreadable
+  // on a phone. Fall back to a plain 3-card stack with ordinary reveal.
+  if (isMobile) {
+    return (
+      <section ref={ref} id="how" style={{ padding: '96px 20px', background: '#FDFAFF' }}>
+        <div style={{ maxWidth: 560, margin: '0 auto' }}>
+          <div style={{ fontSize: 12, letterSpacing: 6, color: LAND.plum, opacity: 0.6, marginBottom: 20, fontWeight: 500 }}>
+            {t(COPY.how.eyebrow, lang)}
+          </div>
+          <h2 style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(32px, 8vw, 52px)', fontWeight: 600, color: LAND.ink, lineHeight: 1.1, letterSpacing: -1, margin: '0 0 40px', whiteSpace: 'pre-line' }}>
+            {t(COPY.how.h2, lang)}
+          </h2>
+          {steps.map((s, i) => (
+            <div key={i} style={{
+              padding: '22px 20px', marginBottom: 14, borderRadius: 14,
+              background: '#fff', boxShadow: `0 10px 30px ${s.color}22`,
+              border: `1px solid ${s.color}44`,
+            }}>
+              <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                <div style={{
+                  width: 34, height: 34, borderRadius: 17, background: s.color,
+                  color: '#fff', fontFamily: '"Noto Serif SC", serif', fontSize: 17, fontWeight: 600,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                }}>{i + 1}</div>
+                <div>
+                  <div style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 20, fontWeight: 600, color: LAND.ink, marginBottom: 6 }}>{t(s.t, lang)}</div>
+                  <div style={{ fontSize: 14, color: LAND.plum, opacity: 0.85, lineHeight: 1.6 }}>{t(s.b, lang)}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // Desktop: sticky pin drives a single 0..1 progress carved into three
+  // windows (one per step). Budget math documented below.
+  //
   // Three animation windows. sticky pin releases around p ≈ (H - 100vh)/H
   // where H = 480vh → ~0.79. So ALL animation must finish before ~0.78.
   // Budget: steps use 0..0.78 for animation, 0.78..1 is scroll-out runway.
@@ -254,12 +303,6 @@ function HowItWorks({ lang }) {
     return Math.max(0, Math.min(1, (p - animStart) / (animEnd - animStart)));
   }
   const lp = [stepLp(0), stepLp(1), stepLp(2)];
-
-  const steps = [
-    { t: COPY.how.s1Title, b: COPY.how.s1Body, color: LAND.pinkDeep },
-    { t: COPY.how.s2Title, b: COPY.how.s2Body, color: LAND.lavenderDeep },
-    { t: COPY.how.s3Title, b: COPY.how.s3Body, color: LAND.skyDeep },
-  ];
 
   return (
     <section ref={ref} id="how" style={{ height: '480vh', position: 'relative', background: '#FDFAFF' }}>
