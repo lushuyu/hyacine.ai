@@ -51,7 +51,7 @@ function DemoSection({ lang }) {
             <div style={{ fontSize: 12, letterSpacing: 6, color: LAND.pink, opacity: 0.8, marginBottom: 20, fontWeight: 500 }}>
               {t(COPY.demo.eyebrow, lang)}
             </div>
-            <h2 style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 5vw, 72px)', fontWeight: 600, lineHeight: 1.1, letterSpacing: -1.5, margin: '0 0 28px', whiteSpace: 'pre-line', background: `linear-gradient(180deg, #fff, ${LAND.pink})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <h2 style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(40px, 5vw, 72px)', fontWeight: 600, lineHeight: 1.1, letterSpacing: -1.5, margin: '0 0 28px', paddingBottom: '0.15em', whiteSpace: 'pre-line', background: `linear-gradient(180deg, #fff, ${LAND.pink})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               {t(COPY.demo.h2, lang)}
             </h2>
             <p style={{ fontFamily: '"Noto Serif SC", serif', fontSize: 18, color: '#fff', opacity: 0.7, lineHeight: 1.7, maxWidth: 480 }}>
@@ -256,7 +256,7 @@ function PrivacySection({ lang }) {
         <div style={{ ...fadeUp(inView), fontSize: 12, letterSpacing: 6, color: LAND.pink, opacity: 0.8, marginBottom: 24, fontWeight: 500 }}>
           {t(COPY.privacy.eyebrow, lang)}
         </div>
-        <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(42px, 6vw, 88px)', fontWeight: 600, lineHeight: 1.1, letterSpacing: -2, margin: '0 0 36px', whiteSpace: 'pre-line', background: `linear-gradient(180deg, #fff, ${LAND.pink})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+        <h2 style={{ ...fadeUp(inView, 100), fontFamily: '"Noto Serif SC", serif', fontSize: 'clamp(42px, 6vw, 88px)', fontWeight: 600, lineHeight: 1.1, letterSpacing: -2, margin: '0 0 36px', paddingBottom: '0.15em', whiteSpace: 'pre-line', background: `linear-gradient(180deg, #fff, ${LAND.pink})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
           {t(COPY.privacy.h2, lang)}
         </h2>
         <p style={{ ...fadeUp(inView, 200), fontFamily: '"Noto Serif SC", serif', fontSize: 20, color: '#fff', opacity: 0.75, maxWidth: 720, margin: '0 auto 72px', lineHeight: 1.7 }}>

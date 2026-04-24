@@ -52,6 +52,9 @@ function Hero({ lang }) {
   const p = useScrollProgress(ref);
   // Morph runs 0..0.6 of progress — after that the digest settles
   const morph = Math.min(1, p / 0.6);
+  // OS-aware primary CTA — mac/win/linux/other → correct COPY key
+  const os = useOS();
+  const ctaKey = os === 'win' ? 'cta1Alt' : os === 'linux' ? 'cta1Linux' : os === 'other' ? 'cta1Other' : 'cta1';
 
   return (
     <section ref={ref} style={{ position: 'relative', minHeight: '100vh', paddingTop: 120, overflow: 'hidden', background: AURORA_LANDING }}>
@@ -86,7 +89,7 @@ function Hero({ lang }) {
           <button
             onClick={() => window.open('https://github.com/lushuyu/Hyacine/releases', '_blank', 'noreferrer')}
             style={{ background: LAND.ink, color: '#fff', border: 'none', padding: '14px 28px', borderRadius: 28, fontSize: 15, cursor: 'pointer', fontWeight: 500, boxShadow: '0 10px 30px rgba(42,31,61,.25)' }}>
-            {t(COPY.hero.cta1, lang)}
+            {t(COPY.hero[ctaKey], lang)}
           </button>
           <button
             onClick={() => window.open('https://github.com/lushuyu/Hyacine', '_blank', 'noreferrer')}

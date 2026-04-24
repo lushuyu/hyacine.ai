@@ -46,13 +46,15 @@ const COPY = {
   },
   hero: {
     eyebrow: { zh: 'HYACINE · 每日晨报', en: 'HYACINE · DAILY DIGEST' },
-    h1: { zh: '你的收件箱，已整理。', en: 'Your inbox,\nsummarized.' },
+    h1: { zh: '你的收件箱，\n已整理。', en: 'Your inbox,\nsummarized.' },
     sub: {
       zh: '每天清晨，一封结构化晨报 —— 把 Outlook 邮件与日历交给 AI，重要的三件事自己浮出水面。',
       en: 'Every morning, one structured digest — hand your Outlook mail & calendar to AI, and the three things that matter surface themselves.',
     },
     cta1: { zh: '下载 macOS 版', en: 'Download for macOS' },
     cta1Alt: { zh: '下载 Windows 版', en: 'Download for Windows' },
+    cta1Linux: { zh: '下载 Linux 版', en: 'Download for Linux' },
+    cta1Other: { zh: '前往 Releases', en: 'Go to Releases' },
     cta2: { zh: '在 GitHub 上查看', en: 'View on GitHub' },
     platforms: { zh: 'macOS · Windows · Linux · 自部署', en: 'macOS · Windows · Linux · Self-hosted' },
   },
@@ -141,6 +143,22 @@ function useLang() {
   return [lang, setLang];
 }
 
+// Platform detection — drives OS-aware download CTA. Synchronous init so the
+// first paint already shows the right label on Windows/Linux.
+function useOS() {
+  const [os] = React.useState(() => {
+    try {
+      if (typeof navigator === 'undefined') return 'mac';
+      const ua = ((navigator.userAgent || '') + ' ' + (navigator.platform || '')).toLowerCase();
+      if (ua.includes('win')) return 'win';
+      if (ua.includes('mac') || ua.includes('iphone') || ua.includes('ipad')) return 'mac';
+      if (ua.includes('linux') || ua.includes('android')) return 'linux';
+      return 'other';
+    } catch { return 'mac'; }
+  });
+  return os;
+}
+
 // IntersectionObserver reveal hook
 function useReveal(opts = {}) {
   const ref = React.useRef(null);
@@ -211,4 +229,4 @@ function fadeUp(inView, delay = 0) {
   };
 }
 
-Object.assign(window, { LAND, AURORA_LANDING, AURORA_DUSK, COPY, t, useLang, useReveal, useScrollProgress, CountUp, fadeUp });
+Object.assign(window, { LAND, AURORA_LANDING, AURORA_DUSK, COPY, t, useLang, useOS, useReveal, useScrollProgress, CountUp, fadeUp });
