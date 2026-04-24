@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+
+node_modules/
+.wrangler/
+.vscode/
+.idea/
+
+*.log
+.env
+.env.*
