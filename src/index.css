@@ -82,11 +82,26 @@
 
 .wordmark {
   margin-right: auto;
+  gap: 12px;
+}
+.wordmark > a:first-child {
+  display: flex;
+  align-items: center;
   gap: 10px;
   font-size: 25px;
   font-weight: 650;
   letter-spacing: -.045em;
 }
+/* The signature beside the name: the display serif in italic, set quieter. */
+.byline {
+  font: italic 460 18px/1 var(--display);
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color .2s;
+  /* Centred boxes leave the smaller serif high: bring it to the name's baseline. */
+  translate: 0 3px;
+}
+.byline:is(:hover, :focus-visible) { color: var(--violet); }
 
 nav { gap: 34px; font-size: 15px; font-weight: 550; }
 nav a, .github, .return, .top-link { min-height: 40px; transition: color .2s; }
@@ -254,8 +269,10 @@ footer nav { font-size: 14px; gap: 26px; }
 @media (max-width: 720px) {
   .page { max-width: 510px; }
   .masthead { min-height: 75px; gap: 10px; }
-  .wordmark { font-size: 22px; gap: 6px; }
+  .wordmark { gap: 9px; }
+  .wordmark > a:first-child { font-size: 22px; gap: 6px; }
   .wordmark svg { width: 31px; }
+  .byline { font-size: 16px; }
   .masthead nav { display: none; }
   .intro { display: block; padding-block: 44px 36px; }
   .mission { font-size: min(10.8vw, 61px); line-height: 1.09; }
@@ -283,6 +300,16 @@ footer nav { font-size: 14px; gap: 26px; }
   footer nav a { white-space: nowrap; }
   footer .github { gap: 6px; }
   footer .github svg:first-child { display: none; }
+}
+
+/* No room beside the name: the signature sits under it. */
+@media (min-width: 721px) and (max-width: 990px) {
+  .wordmark { position: relative; translate: 0 -7px; }
+  .byline { position: absolute; left: 51px; top: 100%; margin-top: -4px; font-size: 15px; translate: none; }
+}
+@media (max-width: 420px) {
+  .wordmark { position: relative; translate: 0 -7px; }
+  .byline { position: absolute; left: 37px; top: 100%; margin-top: -3px; font-size: 14px; translate: none; }
 }
 
 @media (max-width: 380px) {

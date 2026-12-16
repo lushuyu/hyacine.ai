@@ -49,9 +49,12 @@ export function Shell({ lang, setLang, current, children }: ShellProps) {
   return (
     <div className="page" id="top">
       <header className="masthead">
-        <a className="wordmark" href="/" aria-label={zh ? 'Hyacine.AI 首页' : 'Hyacine.AI home'}>
-          <Pansy /> Hyacine.AI
-        </a>
+        <div className="wordmark">
+          <a href="/" aria-label={zh ? 'Hyacine.AI 首页' : 'Hyacine.AI home'}>
+            <Pansy /> Hyacine.AI
+          </a>
+          <a className="byline" href="https://lushuyu.com" lang="en">by Lu Shuyu</a>
+        </div>
         <nav aria-label={zh ? '项目' : 'Projects'}>{links}</nav>
         <GlassTabs
           aria-label={zh ? '语言' : 'Language'}
