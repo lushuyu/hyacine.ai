@@ -19,7 +19,7 @@ export function ResearchPage() {
     <Shell lang={lang} setLang={setLang} current="bench">
       <section className="intro research">
         <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>
-        <h1 lang="en">Hyacine LLM Research</h1>
+        <h1 lang="en">Hyacine Research</h1>
         <p className="summary">
           {zh ? <>研究大语言模型的能力<span>与评测方法，</span>MaxxBench、DeepSWE 的<span>实验结果</span>持续公开。</>
             : 'Research on what LLMs can do and how to measure it. Results from MaxxBench and DeepSWE runs are published as they come in.'}

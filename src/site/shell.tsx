@@ -6,7 +6,7 @@ import { Arrow, GitHub, Pansy } from './marks'
 
 export const projects = [
   { id: 'daily', name: 'Hyacine Daily', href: '/daily/' },
-  { id: 'bench', name: 'Hyacine LLM Research', href: '/research/' },
+  { id: 'bench', name: 'Hyacine Research', href: '/research/' },
   { id: 'cerydra', name: 'Cerydra', href: '/cerydra/' },
 ] as const
 
