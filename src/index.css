@@ -329,32 +329,46 @@ footer nav { font-size: 14px; gap: 26px; }
   .research + .index .project h3 { font-size: min(22px, 5.2vw); }
 }
 
-/* A model's pass rates in its row of the research index. */
-.scores { width: 100%; max-width: 470px; border-collapse: collapse; font-size: 15px; line-height: 1.2; color: var(--ink); }
-.scores caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.scores th { font-weight: 400; text-align: left; white-space: nowrap; }
-.scores thead th { padding: 0 0 9px 18px; text-align: right; font-size: 13px; color: var(--muted); }
-.scores tbody th { padding: 7px 0; color: var(--muted); }
-.scores tbody td { padding: 7px 0 7px 18px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 550; white-space: nowrap; }
+/* A model's pass rates in the research index, one small table per comparison. */
+.scored { position: relative; }
+.scored h3 a::after { content: ''; position: absolute; inset: 0; }
+.comparisons > a { position: relative; z-index: 1; display: block; }
+.comparisons caption { transition: color .2s; }
+.comparisons > a:is(:hover, :focus-visible) caption { color: var(--violet); }
+.scored:has(.comparisons > a:hover) { color: inherit; }
+.scored:has(.comparisons > a:hover) > svg:last-child { transform: none; }
+.scored:has(.comparisons > a:hover) .project-mark { transform: none; }
+.scored { grid-template-columns: 90px 1fr 48px; align-items: center; row-gap: 26px; padding-block: 36px 40px; }
+.comparisons { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 56px; align-items: start; }
+.scores { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.2; color: var(--ink); }
+.scores caption { padding-bottom: 14px; text-align: left; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.scores th { font-weight: 400; text-align: left; white-space: nowrap; color: var(--muted); }
+.scores thead th { padding: 0 0 8px 16px; text-align: right; font-size: 13px; }
+.scores tbody th { padding: 9px 0; }
+.scores tbody td { padding: 9px 0 9px 16px; text-align: right; font-size: 17px; font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .scores tbody tr { border-top: 1px solid var(--rule); }
 .scores td span { margin-left: 1px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .scores .none { font-weight: 400; color: #a3a4b5; }
-.scored { align-items: start; padding-block: 36px; }
-.scored h3 { padding-top: .5em; }
-.scored .project-mark { margin-top: 2px; }
-.scored > svg:last-child { margin-top: 14px; }
+@media (max-width: 1300px) {
+  .comparisons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 48px; }
+}
+@media (max-width: 900px) {
+  .comparisons { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .scores { max-width: 440px; }
+}
+@media (max-width: 820px) {
+  .scored { grid-template-columns: 56px 1fr 32px; }
+  .scored > svg:last-child { grid-area: auto; }
+}
 @media (max-width: 720px) {
-  .scored .scores { grid-column: 1 / -1; max-width: none; margin-top: 4px; font-size: 14px; }
-  .scores thead th, .scores tbody td { padding-left: 12px; }
-  .scored h3 { padding-top: .45em; }
-  .scored > svg:last-child { margin-top: 9px; }
+  .scored { grid-template-columns: 44px 1fr 26px; row-gap: 22px; }
+  .comparisons { grid-column: 1 / -1; }
+  .scores { max-width: none; }
 }
 @media (max-width: 380px) {
-  .scored .scores { font-size: 13px; }
-  .scores thead th, .scores tbody td { padding-left: 8px; }
-  .scores { table-layout: fixed; }
-  .scores thead td { width: 46%; }
-  .scores thead th { font-size: 12px; white-space: normal; vertical-align: bottom; }
-  .scores tbody th { white-space: normal; }
   .research + .index .project h3 { font-size: 4.8vw; }
+  .scores { font-size: 14px; }
+  .scores caption { font-size: 13px; }
+  .scores thead th { padding-left: 8px; font-size: 12px; }
+  .scores tbody td { padding-left: 8px; font-size: 16px; }
 }

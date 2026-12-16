@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
+import type { Language } from '@/lib/language'
 
-// One model's scores: benchmarks down the side, harnesses across the top.
-// The rows and columns are fixed here so the table has its final size before
-// the live numbers arrive; a run that has not started shows a dash.
+// A model's pass rates, set out as comparisons. Each group changes one thing:
+// its columns are what is being compared, and each row holds everything else
+// fixed. Numbers that do not answer the same question never share a table.
+// The groups are fixed here so the layout has its final size before the live
+// numbers arrive; a run that has not started shows a dash.
 
-export type ScoreSheet = {
-  snapshot: string
-  benches: { key: string; label: string }[]
-  harnesses: { key: string; label: string }[]
+export type Comparison = {
+  title: Record<Language, string>
+  columns: string[]
+  // A cell names its run as `bench/harness`.
+  rows: { label: string; cells: string[] }[]
 }
+
+export type ScoreSheet = { snapshot: string; harnesses: Record<string, string>; comparisons: Comparison[] }
 
 // A snapshot lists one entry per run. Newer snapshots name the run's bench and
 // harness; earlier ones have a single harness, named on the model, and use the
@@ -20,7 +26,7 @@ type Snapshot = {
 
 function ratesOf(data: Snapshot, sheet: ScoreSheet) {
   const rates = new Map<string, number>()
-  const only = sheet.harnesses.find(({ label }) => label === data.model?.harness)?.key
+  const only = Object.keys(sheet.harnesses).find((key) => sheet.harnesses[key] === data.model?.harness)
   for (const run of data.benches ?? []) {
     const bench = run.bench ?? run.key
     const harness = run.harness ?? only
@@ -37,37 +43,46 @@ function useScores(sheet: ScoreSheet) {
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((data: Snapshot) => setScores(ratesOf(data, sheet)))
       .catch(() => {
-        // The table keeps its dashes; the bench page itself reports outages.
+        // The tables keep their dashes; the bench page itself reports outages.
       })
     return () => controller.abort()
   }, [sheet])
   return scores
 }
 
-export function Scores({ sheet, caption }: { sheet: ScoreSheet; caption: string }) {
+// With `link`, each comparison leads to its own view of the results.
+export function Scores({ sheet, lang, link }: { sheet: ScoreSheet; lang: Language; link?: (comparison: Comparison) => string }) {
   const scores = useScores(sheet)
   return (
-    <table className="scores" lang="en">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          <td />
-          {sheet.harnesses.map(({ key, label }) => <th key={key} scope="col">{label}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {sheet.benches.map((bench) => (
-          <tr key={bench.key}>
-            <th scope="row">{bench.label}</th>
-            {sheet.harnesses.map((harness) => {
-              const rate = scores.get(`${bench.key}/${harness.key}`)
-              return rate === undefined
-                ? <td key={harness.key} className="none">—</td>
-                : <td key={harness.key}>{rate.toFixed(1)}<span>%</span></td>
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="comparisons">
+      {sheet.comparisons.map((comparison) => {
+        const { title, columns, rows } = comparison
+        const table = (
+        <table key={title.en} className="scores" lang="en">
+          <caption lang={lang === 'zh' ? 'zh-CN' : 'en'}>{title[lang]}</caption>
+          <thead>
+            <tr>
+              <td />
+              {columns.map((column) => <th key={column} scope="col">{column}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ label, cells }) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {cells.map((cell) => {
+                  const rate = scores.get(cell)
+                  return rate === undefined
+                    ? <td key={cell} className="none">—</td>
+                    : <td key={cell}>{rate.toFixed(1)}<span>%</span></td>
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        )
+        return link ? <a key={title.en} href={link(comparison)}>{table}</a> : table
+      })}
+    </div>
   )
 }
