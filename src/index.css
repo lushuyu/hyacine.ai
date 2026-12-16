@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* The org pages have one light theme. Tailwind's `dark:` follows a `.dark` class
+   that is never set, so the glass components keep their light look even when the
+   visitor's OS is in dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Base styles, keyframes and boot screen — the same as public/site.css, which
+   /daily/ uses, minus two global rules that would reach into the glass:
+   `button:hover { filter }` (the glass cannot see CSS filters) and a reduced-motion
+   rule on `*` (the kit handles reduced motion itself). Reduced motion here is
+   scoped to the page's own animations (.hy-anim, .hy-reveal). */
+/* In the base layer, so Tailwind utilities on the glass (text-white…) win over them. */
+@layer base {
+  html, body { margin: 0; padding: 0; background: #FDFAFF; font-family: 'Inter', 'Noto Sans SC', sans-serif; color: #2A1F3D; }
+  body { overflow-x: hidden; }
+  a { color: inherit; }
+  ::selection { background: #C8B4E8; color: #2A1F3D; }
+}
+
+@keyframes hyDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, 30px) scale(1.1); }
+}
+@keyframes hyDrift2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(50px, -25px) scale(1.05); }
+}
+@keyframes hyFall {
+  0% { transform: translateY(-80px) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+@keyframes hyBootPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(201,184,240,.5); }
+  50% { transform: scale(1.04); box-shadow: 0 8px 24px rgba(201,184,240,.7); }
+}
+
+#hy-boot {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: linear-gradient(180deg, #FDFAFF 0%, #FFF4F8 100%);
+  font-family: 'Noto Serif SC', serif; color: #5A4873;
+  transition: opacity .45s ease-out;
+  z-index: 999;
+}
+#hy-boot.out { opacity: 0; pointer-events: none; }
+#hy-boot .mark {
+  width: 52px; height: 52px; border-radius: 15px;
+  background: linear-gradient(135deg, #F4B6C9 0%, #C9B8F0 50%, #A8D5F5 100%);
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 28px;
+  animation: hyBootPulse 1.6s ease-in-out infinite;
+  margin: 0 auto;
+}
+#hy-boot .tag { margin-top: 18px; opacity: .55; font-size: 12px; letter-spacing: 4px; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hy-anim, #hy-boot .mark { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; }
+  .hy-reveal, #hy-boot { transition-duration: 0.001s !important; }
+}

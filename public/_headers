@@ -4,6 +4,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Frame-Options: SAMEORIGIN
 
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /landing/*
   Content-Type: application/javascript; charset=utf-8
   Cache-Control: public, max-age=3600, must-revalidate

@@ -9,54 +9,68 @@ Website of Hyacine, a one-person independent lab, deployed to Cloudflare Pages a
 | `https://bench.hyacine.ai` | **Bench** — LLM benchmarking research (separate site, not in this repo) |
 | `/cerydra/` | **Cerydra** — Discord-first group assistant (code and deployment live elsewhere) |
 
-Pure static site — no build step. Edit `landing/*.jsx`, push to `main`, Cloudflare Pages redeploys.
+Two halves, one deploy:
+
+- **`/` and `/cerydra/`** are built with Vite + React 19 + TypeScript + Tailwind CSS v4 and use
+  [Liquid Glass UI](https://liquidglass.onemorethink.dev) for their controls and cards.
+- **`/daily/`** is the original no-build page (React 18 UMD + in-browser Babel). It lives in
+  `public/`, which Vite copies into `dist/` byte for byte; the build never touches it.
 
 ## Stack
 
-- React 18 (UMD, via unpkg)
-- Babel Standalone (in-browser JSX compilation)
+- Org pages: Vite 8, React 19, TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`),
+  Liquid Glass UI components (installed with the shadcn CLI) on `@ui-sdk/core` / `@ui-sdk/react`
+- `/daily/`: React 18 (UMD, via unpkg) + Babel Standalone
 - Google Fonts: Inter · Noto Serif SC · Noto Sans SC · JetBrains Mono
 
 ## Structure
 
 ```
 .
-├── index.html              # / — org homepage (+ forwards old /#section links to /daily/)
-├── daily/index.html        # /daily/ — Hyacine Daily product page (the former landing page)
-├── cerydra/index.html      # /cerydra/ — Cerydra product page
-├── site.css                # shared base styles, keyframes, boot screen
-├── favicon.svg             # H monogram, aurora gradient
-├── 404.html                # fallback for missing paths
-├── landing/                # all JSX, loaded by absolute /landing/… paths
-│   ├── brand.jsx           # shared: tokens, Pansy flower, HyacineLogo (label prop)
-│   ├── site-brand.jsx      # shared: palette, aurora gradients, COPY dict (all pages), hooks
-│   ├── shell.jsx           # shared: BrandCrumb, LangToggle, SiteNav, SiteFooter, usePageChrome
-│   ├── org.jsx             # /: OrgHero, OrgWork (project cards)
-│   ├── cerydra.jsx         # /cerydra/: CerydraHero, CerydraWhat, CerydraNot
-│   ├── app-ui.jsx          # /daily/: onboarding mock (held for reuse; not rendered)
-│   ├── digest.jsx          # /daily/: DigestCard, InboxMorph
-│   ├── sections-a.jsx      # /daily/: Nav, Hero, Problem, HowItWorks
-│   └── sections-b.jsx      # /daily/: Demo, Privacy, Providers, Features, OpenSource, Footer
-├── _headers                # Cloudflare Pages — content-types, caching, security
-├── _redirects              # Cloudflare Pages — /github, /docs, /bench … shortcuts
-├── robots.txt
-├── sitemap.xml
+├── index.html                  # / — Vite entry (+ forwards old /#section links to /daily/)
+├── cerydra/index.html          # /cerydra/ — Vite entry
+├── src/
+│   ├── main-home.tsx           # mounts pages/home.tsx
+│   ├── main-cerydra.tsx        # mounts pages/cerydra.tsx
+│   ├── index.css               # Tailwind + base styles, keyframes, boot screen
+│   ├── pages/                  # home.tsx, cerydra.tsx
+│   ├── site/                   # brand.tsx (Pansy, HyacineLogo), shell.tsx (nav, footer), scene.tsx (blobs, pansies)
+│   ├── lib/                    # brand.ts (tokens), copy.ts (COPY, t), hooks.ts
+│   └── components/liquid-glass/  # the kit, copied verbatim — never edit
+├── public/                     # copied into dist/ as-is
+│   ├── daily/index.html        # /daily/ — Hyacine Daily (no build step)
+│   ├── landing/*.jsx           # the JSX /daily/ loads in the browser
+│   ├── site.css                # /daily/'s base styles
+│   ├── 404.html, favicon.svg, robots.txt, sitemap.xml
+│   ├── _headers                # Cloudflare Pages — content-types, caching, security
+│   └── _redirects              # Cloudflare Pages — /github, /docs, /bench … shortcuts
+├── components.json             # shadcn CLI config (for installing more glass components)
+├── vite.config.ts, tsconfig.json, package.json, package-lock.json, .nvmrc
 └── README.md
 ```
 
-Every page loads the shared JSX through absolute paths (`/landing/…`, `/site.css`), so
-the site must be served from the domain root — which both Cloudflare Pages and a local
-`python -m http.server` in the repo root do.
+**Duplication, on purpose.** The brand tokens, the Pansy/logo, the hooks and the org/Cerydra copy
+exist twice: as ES modules in `src/lib` and `src/site` for the built pages, and as globals in
+`public/landing/brand.jsx` / `site-brand.jsx` / `shell.jsx` for `/daily/`. Change a colour or a
+shared string in both. The language choice is shared at runtime through `localStorage['hy-lang']`.
 
-## Local preview
+## Liquid Glass UI
+
+Installed with `npx shadcn@latest add https://liquidglass.onemorethink.dev/r/<item>.json`
+(items so far: `button`, `tabs`, `card`, `badge`). The files in `src/components/liquid-glass/`
+are copied verbatim: never edit them — customise only through props, `className` and
+`--glass-tint`. Import each component from its own file (`@/components/liquid-glass/glass-card`).
+`@ui-sdk/*` is in beta and pinned to the exact version the installer added.
+
+## Local development
 
 ```bash
-# any static server will do
-python -m http.server 5173
-# open http://localhost:5173/  /daily/  /cerydra/
+nvm use            # Node 22 (see .nvmrc)
+npm ci
+npm run dev        # http://localhost:5173/ and /cerydra/ (also serves /daily/ from public/)
+npm run build      # → dist/
+cd dist && python3 -m http.server 5173   # check the built site as Cloudflare will serve it
 ```
-
-No bundler, no `npm install`. All dependencies load from CDN.
 
 ## Deploy
 
@@ -64,23 +78,25 @@ Cloudflare Pages watches `main`. Project settings:
 
 | Setting | Value |
 |---|---|
-| Framework preset | None |
-| Build command | *(empty)* |
-| Build output directory | `/` |
+| Framework preset | None (or Vite) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
 | Root directory | `/` |
+| Environment variable | `NODE_VERSION` = `22` (`.nvmrc` says the same) |
 
 Custom domains: `hyacine.ai` + `www.hyacine.ai`. Apex uses Cloudflare's CNAME flattening.
 
 ## Content updates
 
-- **Copy** — `landing/site-brand.jsx` → `COPY`. All strings are `{ zh, en }`. Org homepage copy is under `COPY.org`, Cerydra under `COPY.cerydra`, shared nav/footer under `COPY.shell`; everything else is Hyacine Daily. The language choice is stored in `localStorage['hy-lang']` and shared across pages.
-- **Palette** — `landing/site-brand.jsx` → `LAND`.
-- **Provider list** — `landing/sections-b.jsx` → `ProvidersSection`.
-- **Features grid** — `landing/site-brand.jsx` → `COPY.features.items`.
+- **Org / Cerydra copy** — `src/lib/copy.ts` → `COPY` (`{ zh, en }` everywhere).
+- **Hyacine Daily copy** — `public/landing/site-brand.jsx` → `COPY`.
+- **Palette** — `src/lib/brand.ts` and `public/landing/site-brand.jsx` → `LAND`.
+- **Provider list** — `public/landing/sections-b.jsx` → `ProvidersSection`.
+- **Features grid** — `public/landing/site-brand.jsx` → `COPY.features.items`.
 
 ## Notes for mainland visitors
 
-- Google Fonts works but can be slow. If latency is a problem, swap the `<link>` in each `index.html` to a mirror such as `fonts.loli.net`.
+- Google Fonts works but can be slow. If latency is a problem, swap the `<link>` in `index.html`, `cerydra/index.html` and `public/daily/index.html` to a mirror such as `fonts.loli.net`.
 - Cloudflare's free plan does not include the China CDN network; latency from mainland China is on a par with any global CDN (noticeably better than GitHub Pages in practice, worse than a domestic CDN).
 
 ## License
