@@ -1,71 +1,118 @@
 # hyacine.ai
 
-Landing page for [HyacineAI](https://github.com/lushuyu/Hyacine), deployed to Cloudflare Pages at [hyacine.ai](https://hyacine.ai).
+Hyacine.AI by Lu Shuyu. This repository builds the public site for Cloudflare Pages.
+See [DESIGN.md](DESIGN.md) for the visual direction and review checklist.
 
-Pure static site — no build step. Edit `landing/*.jsx`, push to `main`, Cloudflare Pages redeploys.
+| Address | Purpose |
+|---|---|
+| `/` | Lab introduction and project index |
+| `/daily/` | [Hyacine Daily](https://github.com/lushuyu/Hyacine), a self-hostable Outlook digest |
+| [bench.hyacine.ai](https://bench.hyacine.ai) | Hyacine LLM Research, hosted separately |
+| `/cerydra/` | Agent for private finance communities, example questions, deployment and trading limits |
 
-## Stack
+## Local development
 
-- React 18 (UMD, via unpkg)
-- Babel Standalone (in-browser JSX compilation)
-- Google Fonts: Inter · Noto Serif SC · Noto Sans SC · JetBrains Mono
+Use Node 22.12 or newer. The lockfile pins the build dependencies.
+
+```sh
+source ~/.nvm/nvm.sh
+nvm use 22
+npm ci
+npm run dev
+```
+
+To check what Pages will serve, build both entries and serve the output directory.
+
+```sh
+npm run build
+python3 -m http.server 5173 --bind 127.0.0.1 --directory dist
+```
+
+Open [the lab](http://127.0.0.1:5173/) and [Cerydra](http://127.0.0.1:5173/cerydra/).
+The build runs TypeScript and Vite 8 with React 19 and Tailwind CSS v4.
 
 ## Structure
 
-```
-.
-├── index.html              # entry — head, boot screen, script tags
-├── favicon.svg             # H monogram, aurora gradient
-├── 404.html                # fallback for missing paths
-├── landing/
-│   ├── brand.jsx           # tokens, Pansy flower, HyacineLogo
-│   ├── site-brand.jsx      # palette, aurora gradients, COPY dict, hooks
-│   ├── app-ui.jsx          # onboarding mock (held for reuse; not rendered here)
-│   ├── digest.jsx          # DigestCard, InboxMorph
-│   ├── sections-a.jsx      # Nav, Hero, Problem, HowItWorks
-│   └── sections-b.jsx      # Demo, Privacy, Providers, Features, OpenSource, Footer
-├── _headers                # Cloudflare Pages — content-types, caching, security
-├── _redirects              # Cloudflare Pages — /github, /docs shortcuts
-├── robots.txt
-├── sitemap.xml
-└── README.md
+| Path | Responsibility |
+|---|---|
+| `index.html`, `cerydra/index.html` | Entry points, metadata and no-script content. Home also forwards the five old Daily fragments. |
+| `src/main-home.tsx`, `src/main-cerydra.tsx` | Mount each React page |
+| `src/pages/home.tsx`, `src/pages/cerydra.tsx` | Page composition and bilingual text |
+| `src/site/shell.tsx` | Project links, navigation, language switch and footer |
+| `src/site/marks.tsx` | Pansy mark, project symbols and navigation icons |
+| `src/site/figure.tsx`, `src/art/` | Animated markers, pause control and original WebP illustrations |
+| `src/lib/language.ts` | Chinese default, document language and shared `localStorage['hy-lang']` preference (`zh` or `en`) |
+| `src/index.css` | Fonts, colour, responsive layout and illustration motion |
+| `src/components/liquid-glass/` | Verbatim Liquid Glass UI components |
+| `public/fonts/` | Local WOFF2 subsets and their SIL Open Font Licenses |
+| `public/daily/index.html`, `public/landing/*.jsx`, `public/site.css` | Original Daily site using React 18 UMD and Babel Standalone |
+| `public/_headers`, `public/_redirects` | Cloudflare caching, security headers and shortcuts |
+
+Vite copies `public/` verbatim, including Daily, the 404 page, favicon, robots file and sitemap.
+Daily has its own copy and styling. It shares the language preference with the lab pages.
+Edit Daily’s text in `public/landing/site-brand.jsx` and its provider list in
+`public/landing/sections-b.jsx` only when working on Daily.
+
+## Typography and illustration
+
+The two built pages make no external font requests. Display text pairs Newsreader with
+Noto Serif SC. Smaller text pairs DM Sans with Noto Sans SC. Each stack selects the Latin
+face first. The Chinese fonts cover the characters in the copy, with platform fonts for new glyphs.
+When adding Chinese text, update the corresponding subset and check the rendered line breaks.
+Short spans inside Chinese paragraphs keep a term or clause together.
+
+The font sources are the variable TTFs in the Google Fonts repository under
+[newsreader](https://github.com/google/fonts/tree/main/ofl/newsreader),
+[dmsans](https://github.com/google/fonts/tree/main/ofl/dmsans),
+[notoserifsc](https://github.com/google/fonts/tree/main/ofl/notoserifsc) and
+[notosanssc](https://github.com/google/fonts/tree/main/ofl/notosanssc).
+For a manual subset refresh, use FontTools to subset before instancing, omit hinting and save as
+WOFF2. Keep the license files with the fonts. The current settings are below.
+
+| Family | Glyphs | Axes |
+|---|---|---|
+| Newsreader regular and italic | Printable ASCII and common punctuation | Optical size 54, weight 460 |
+| DM Sans | Printable ASCII and common punctuation | Optical size 16, weights 400–700 |
+| Noto Serif SC | Chinese headings | Weight 560 |
+| Noto Sans SC | Chinese copy, labels and punctuation | Weights 400–650 |
+
+The pansy and knot are pre-rendered drawings made from curves and particles. Each page loads
+one image. The play/pause button controls its gentle movement and the dots on the orbit.
+Visitors who prefer reduced motion start with the illustration paused.
+
+## Liquid Glass UI
+
+Read the [kit documentation](https://liquidglass.onemorethink.dev/llms-full.txt) before changing
+controls. The pages use GlassTabs for the language choice, a tinted GlassButton for section links
+and a clear GlassButton over the illustration. Import components directly from their files.
+Leave the engine, component files and animations intact. Customise through documented props,
+`className` and `--glass-tint`. Keep the UI SDK versions pinned.
+
+Installed items are `button`, `tabs`, `card` and `badge`. For a new item, follow the same shadcn CLI pattern as this button example.
+
+```sh
+npx shadcn@latest add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
-## Local preview
+## Review before deployment
 
-```bash
-# any static server will do
-python -m http.server 5173
-# open http://localhost:5173
+- Inspect both pages in Chinese and English at desktop and phone widths. Check mixed-script
+  lines, punctuation, labels, contrast over the artwork and the browser console.
+- Switch languages with the keyboard, reload and follow a project link. Try the illustration controls.
+- Verify that `/#features`, `/#how`, `/#demo`, `/#privacy` and `/#providers` go to the matching Daily section.
+- Check the no-script content and compare Daily’s source and output after building.
+
+```sh
+diff -r public/daily dist/daily
+diff -r public/landing dist/landing
+cmp public/site.css dist/site.css
 ```
-
-No bundler, no `npm install`. All dependencies load from CDN.
 
 ## Deploy
 
-Cloudflare Pages watches `main`. Project settings:
-
-| Setting | Value |
-|---|---|
-| Framework preset | None |
-| Build command | *(empty)* |
-| Build output directory | `/` |
-| Root directory | `/` |
-
-Custom domains: `hyacine.ai` + `www.hyacine.ai`. Apex uses Cloudflare's CNAME flattening.
-
-## Content updates
-
-- **Copy** — `landing/site-brand.jsx` → `COPY`. All strings are `{ zh, en }`.
-- **Palette** — `landing/site-brand.jsx` → `LAND`.
-- **Provider list** — `landing/sections-b.jsx` → `ProvidersSection`.
-- **Features grid** — `landing/site-brand.jsx` → `COPY.features.items`.
-
-## Notes for mainland visitors
-
-- Google Fonts works but can be slow. If latency is a problem, swap the `<link>` in `index.html` to a mirror such as `fonts.loli.net`.
-- Cloudflare's free plan does not include the China CDN network; latency from mainland China is on a par with any global CDN (noticeably better than GitHub Pages in practice, worse than a domestic CDN).
+Cloudflare Pages watches `main`. Use the repository root, `npm run build`, output directory
+`dist` and `NODE_VERSION=22`. The custom domains are `hyacine.ai` and `www.hyacine.ai`.
 
 ## License
 
-MIT — same as the main project.
+MIT for the site. See `public/fonts/*-OFL.txt` for the font licenses.
