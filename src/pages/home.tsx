@@ -49,7 +49,7 @@ export function HomePage() {
                 <ProjectMark project={id} />
                 <h3>{name}</h3>
                 <p>{descriptions[id][lang]}</p>
-                <Arrow direction={id === 'bench' ? 'out' : 'right'} />
+                <Arrow direction="right" />
               </a>
             </li>
           ))}

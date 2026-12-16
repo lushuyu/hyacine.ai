@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Two built pages (/ and /cerydra/). Everything under public/ — /daily/, the
+// Three built pages (/, /research/ and /cerydra/). Everything under public/ — /daily/, the
 // landing/*.jsx it loads, site.css and the Cloudflare Pages files — is copied
 // into dist/ verbatim, untouched by the build.
 export default defineConfig({
@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        research: fileURLToPath(new URL('./research/index.html', import.meta.url)),
         cerydra: fileURLToPath(new URL('./cerydra/index.html', import.meta.url)),
       },
     },

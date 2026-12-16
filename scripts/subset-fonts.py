@@ -39,7 +39,7 @@ FONTS = {
 def copy_text() -> str:
     files = glob.glob(os.path.join(ROOT, "src", "**", "*.tsx"), recursive=True)
     files = [f for f in files if "liquid-glass" not in f]
-    files += [os.path.join(ROOT, "index.html"), os.path.join(ROOT, "cerydra", "index.html")]
+    files += [os.path.join(ROOT, p, "index.html") for p in ("", "research", "cerydra")]
     return "".join(io.open(f, encoding="utf-8").read() for f in files)
 
 
