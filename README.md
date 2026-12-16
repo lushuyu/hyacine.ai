@@ -66,8 +66,10 @@ The font sources are the variable TTFs in the Google Fonts repository under
 [dmsans](https://github.com/google/fonts/tree/main/ofl/dmsans),
 [notoserifsc](https://github.com/google/fonts/tree/main/ofl/notoserifsc) and
 [notosanssc](https://github.com/google/fonts/tree/main/ofl/notosanssc).
-For a manual subset refresh, use FontTools to subset before instancing, omit hinting and save as
-WOFF2. Keep the license files with the fonts. The current settings are below.
+After changing Chinese text, run `python3 scripts/subset-fonts.py` (needs FontTools and brotli). It
+adds every character in the copy to both Chinese subsets; a character missing from a subset is
+drawn in a platform font and looks different from its neighbours. Keep the license files with the
+fonts. The current settings are below.
 
 | Family | Glyphs | Axes |
 |---|---|---|
