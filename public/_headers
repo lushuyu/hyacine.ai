@@ -37,3 +37,6 @@
 
 /cerydra/
   Cache-Control: public, max-age=300, must-revalidate
+
+/research/
+  Cache-Control: public, max-age=300, must-revalidate

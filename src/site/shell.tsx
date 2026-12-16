@@ -6,7 +6,7 @@ import { Arrow, GitHub, Pansy } from './marks'
 
 export const projects = [
   { id: 'daily', name: 'Hyacine Daily', href: '/daily/' },
-  { id: 'bench', name: 'Hyacine LLM Research', href: 'https://bench.hyacine.ai' },
+  { id: 'bench', name: 'Hyacine LLM Research', href: '/research/' },
   { id: 'cerydra', name: 'Cerydra', href: '/cerydra/' },
 ] as const
 
@@ -29,11 +29,11 @@ export function JumpLink({ href, children }: { href: string; children: string })
 type ShellProps = {
   lang: Language
   setLang: (language: Language) => void
-  product?: boolean
+  current?: 'bench' | 'cerydra'
   children: ReactNode
 }
 
-export function Shell({ lang, setLang, product, children }: ShellProps) {
+export function Shell({ lang, setLang, current, children }: ShellProps) {
   const zh = lang === 'zh'
   useEffect(() => {
     // A direct visit with a fragment can precede the React mount.
@@ -41,8 +41,8 @@ export function Shell({ lang, setLang, product, children }: ShellProps) {
   }, [])
 
   const links = projects.map(({ id, name, href }) => (
-    <a key={id} href={href} aria-current={product && id === 'cerydra' ? 'page' : undefined}>
-      {name}{id === 'bench' && <Arrow direction="out" />}
+    <a key={id} href={href} aria-current={id === current ? 'page' : undefined}>
+      {name}
     </a>
   ))
 

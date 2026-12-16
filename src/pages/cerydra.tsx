@@ -28,7 +28,7 @@ export function CerydraPage() {
   const zh = lang === 'zh'
 
   return (
-    <Shell lang={lang} setLang={setLang} product>
+    <Shell lang={lang} setLang={setLang} current="cerydra">
       <section className="intro product">
         <div className="statement">
           <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>

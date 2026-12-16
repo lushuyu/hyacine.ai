@@ -7,7 +7,7 @@
 /onboarding   https://github.com/lushuyu/Hyacine/blob/main/docs/ONBOARDING.md  302
 
 # Org shortcuts
-/bench        https://bench.hyacine.ai                                         302
+/bench        /research/bench-deepseek-v4.1-flash-1214/                        302
 
 # The old landing page moved from / to /daily/. It had no other paths of its
 # own; old in-page links like /#privacy are forwarded to /daily/#privacy
