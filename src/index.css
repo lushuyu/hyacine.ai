@@ -328,3 +328,30 @@ footer nav { font-size: 14px; gap: 26px; }
   .research { padding-block: 22px 44px; }
   .research + .index .project h3 { font-size: min(22px, 5.2vw); }
 }
+
+/* A model's pass rates in its row of the research index. */
+.scores { width: 100%; max-width: 470px; border-collapse: collapse; font-size: 15px; line-height: 1.2; color: var(--ink); }
+.scores caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scores th { font-weight: 400; text-align: left; white-space: nowrap; }
+.scores thead th { padding: 0 0 9px 18px; text-align: right; font-size: 13px; color: var(--muted); }
+.scores tbody th { padding: 7px 0; color: var(--muted); }
+.scores tbody td { padding: 7px 0 7px 18px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 550; white-space: nowrap; }
+.scores tbody tr { border-top: 1px solid var(--rule); }
+.scores td span { margin-left: 1px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.scores .none { font-weight: 400; color: #a3a4b5; }
+.scored { align-items: start; padding-block: 36px; }
+.scored h3 { padding-top: .5em; }
+.scored .project-mark { margin-top: 2px; }
+.scored > svg:last-child { margin-top: 14px; }
+@media (max-width: 720px) {
+  .scored .scores { grid-column: 1 / -1; max-width: none; margin-top: 4px; font-size: 14px; }
+  .scores thead th, .scores tbody td { padding-left: 12px; }
+  .scored h3 { padding-top: .45em; }
+  .scored > svg:last-child { margin-top: 9px; }
+}
+@media (max-width: 380px) {
+  .scored .scores { font-size: 13px; }
+  .scores thead th, .scores tbody td { padding-left: 8px; }
+  .scores thead th { font-size: 12px; white-space: normal; vertical-align: bottom; }
+  .scores tbody th { white-space: normal; }
+}

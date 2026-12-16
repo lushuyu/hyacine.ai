@@ -1,13 +1,25 @@
 import { useLanguage } from '@/lib/language'
 import { Arrow, ProjectMark } from '@/site/marks'
+import { Scores, type ScoreSheet } from '@/site/scores'
 import { Shell } from '@/site/shell'
 
-const benchmarks = [
+const benchmarks: { href: string; name: string; sheet: ScoreSheet }[] = [
   {
     href: '/research/bench-deepseek-v4.1-flash-1214/',
     name: 'DeepSeek-V4.1-Flash-1214',
-    zh: 'MaxxBench 与 DeepSWE 的实时结果。',
-    en: 'Live results on MaxxBench and DeepSWE.',
+    sheet: {
+      snapshot: import.meta.env.VITE_BENCH_1214_SNAPSHOT ?? 'https://bench.hyacine.ai/api/snapshot',
+      benches: [
+        { key: 'maxx', label: 'MaxxBench' },
+        { key: 'deepswe', label: 'DeepSWE v1.1' },
+        { key: 'tb', label: 'Terminal-Bench 4.1' },
+        { key: 'tbsci', label: 'Terminal-Bench-Science' },
+      ],
+      harnesses: [
+        { key: 'mini', label: 'mini-swe-agent' },
+        { key: 'cc', label: 'Claude Code' },
+      ],
+    },
   },
 ]
 
@@ -31,10 +43,10 @@ export function ResearchPage() {
         <ul>
           {benchmarks.map((benchmark) => (
             <li key={benchmark.href}>
-              <a href={benchmark.href} className="project">
+              <a href={benchmark.href} className="project scored">
                 <ProjectMark project="bench" />
                 <h3 lang="en">{benchmark.name}</h3>
-                <p>{benchmark[lang]}</p>
+                <Scores sheet={benchmark.sheet} caption={zh ? `${benchmark.name} 的通过率` : `Pass rates for ${benchmark.name}`} />
                 <Arrow direction="right" />
               </a>
             </li>
