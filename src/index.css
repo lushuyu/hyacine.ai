@@ -352,6 +352,9 @@ footer nav { font-size: 14px; gap: 26px; }
 @media (max-width: 380px) {
   .scored .scores { font-size: 13px; }
   .scores thead th, .scores tbody td { padding-left: 8px; }
+  .scores { table-layout: fixed; }
+  .scores thead td { width: 46%; }
   .scores thead th { font-size: 12px; white-space: normal; vertical-align: bottom; }
   .scores tbody th { white-space: normal; }
+  .research + .index .project h3 { font-size: 4.8vw; }
 }

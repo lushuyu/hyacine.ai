@@ -10,23 +10,23 @@ export type ScoreSheet = {
   harnesses: { key: string; label: string }[]
 }
 
-type Run = { bench: string; harness: string; status?: string; rate?: number | null }
+// A snapshot lists one entry per run. Newer snapshots name the run's bench and
+// harness; earlier ones have a single harness, named on the model, and use the
+// bench as the entry's key.
 type Snapshot = {
-  runs?: Run[]
-  // The earlier format: one harness, named on the model.
   model?: { harness?: string }
-  benches?: { key: string; label?: string; rate?: number | null; graded?: number }[]
+  benches?: { key: string; bench?: string; harness?: string; status?: string; rate?: number | null }[]
 }
 
-function runsOf(data: Snapshot, sheet: ScoreSheet): Run[] {
-  if (Array.isArray(data.runs)) return data.runs
-  const harness = sheet.harnesses.find(({ label }) => label === data.model?.harness)?.key
-  if (!harness) return []
-  const byLabel = new Map(sheet.benches.map(({ key, label }) => [label, key]))
-  return (data.benches ?? []).flatMap(({ key, label, rate, graded }) => {
-    const bench = byLabel.get(label ?? '') ?? key
-    return graded ? [{ bench, harness, rate }] : []
-  })
+function ratesOf(data: Snapshot, sheet: ScoreSheet) {
+  const rates = new Map<string, number>()
+  const only = sheet.harnesses.find(({ label }) => label === data.model?.harness)?.key
+  for (const run of data.benches ?? []) {
+    const bench = run.bench ?? run.key
+    const harness = run.harness ?? only
+    if (harness && run.status !== 'planned' && typeof run.rate === 'number') rates.set(`${bench}/${harness}`, run.rate)
+  }
+  return rates
 }
 
 function useScores(sheet: ScoreSheet) {
@@ -35,13 +35,7 @@ function useScores(sheet: ScoreSheet) {
     const controller = new AbortController()
     fetch(sheet.snapshot, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then((data: Snapshot) => {
-        const next = new Map<string, number>()
-        for (const run of runsOf(data, sheet)) {
-          if (run.status !== 'planned' && typeof run.rate === 'number') next.set(`${run.bench}/${run.harness}`, run.rate)
-        }
-        setScores(next)
-      })
+      .then((data: Snapshot) => setScores(ratesOf(data, sheet)))
       .catch(() => {
         // The table keeps its dashes; the bench page itself reports outages.
       })

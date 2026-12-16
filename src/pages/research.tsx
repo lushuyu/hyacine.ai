@@ -12,11 +12,11 @@ const benchmarks: { href: string; name: string; sheet: ScoreSheet }[] = [
       benches: [
         { key: 'maxx', label: 'MaxxBench' },
         { key: 'deepswe', label: 'DeepSWE v1.1' },
-        { key: 'tb', label: 'Terminal-Bench 4.1' },
+        { key: 'tb41', label: 'Terminal-Bench 4.1' },
         { key: 'tbsci', label: 'Terminal-Bench-Science' },
       ],
       harnesses: [
-        { key: 'mini', label: 'mini-swe-agent' },
+        { key: 'mswea', label: 'mini-swe-agent' },
         { key: 'cc', label: 'Claude Code' },
       ],
     },
