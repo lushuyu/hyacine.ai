@@ -7,7 +7,7 @@ See [DESIGN.md](DESIGN.md) for the visual direction and review checklist.
 |---|---|
 | `/` | Lab introduction and project index |
 | `/daily/` | [Hyacine Daily](https://github.com/lushuyu/Hyacine), a self-hostable Outlook digest |
-| [bench.hyacine.ai](https://bench.hyacine.ai) | Hyacine LLM Research, hosted separately |
+| `/research/` | Hyacine Research: index of benchmarks. `/research/bench-deepseek-v4.1-flash-1214/` is served by a Pages Function from the separately hosted bench service |
 | `/cerydra/` | Agent for private finance communities, example questions, deployment and trading limits |
 
 ## Local development

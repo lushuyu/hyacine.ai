@@ -18,11 +18,11 @@ const unavailable = `<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Hyacine LLM Research</title>
+<title>Hyacine Research</title>
 <body style="font-family:system-ui,sans-serif;padding:80px 32px;text-align:center;color:#2a1f3d">
 <p>页面暂时无法加载，请稍后再试。</p>
 <p lang="en">This page is temporarily unavailable. Please try again shortly.</p>
-<p><a href="/research/" style="color:#4839bd">← Hyacine LLM Research</a></p>
+<p><a href="/research/" style="color:#4839bd">← Hyacine Research</a></p>
 </body>
 </html>
 `
