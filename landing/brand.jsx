@@ -48,8 +48,9 @@ function Pansy({ size = 40, colors, style }) {
   );
 }
 
-// Brand logo — "H" wordmark with a small pansy beside
-function HyacineLogo({ size = 32, color = BRAND.ink, withFlower = true, showText = true }) {
+// Brand logo — "H" monogram + wordmark. `label` defaults to the org name;
+// product pages pass their own (e.g. "Hyacine Daily").
+function HyacineLogo({ size = 32, color = BRAND.ink, withFlower = true, showText = true, label = 'Hyacine' }) {
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.3, fontFamily: '"Noto Serif SC", serif' }}>
       <div style={{
@@ -66,7 +67,7 @@ function HyacineLogo({ size = 32, color = BRAND.ink, withFlower = true, showText
           textShadow: '0 1px 2px rgba(0,0,0,.15)',
         }}>H</span>
       </div>
-      {showText && <span style={{ fontSize: size * 0.55, fontWeight: 500, color, letterSpacing: 0.5, fontFamily: '"Inter", "Noto Sans SC", sans-serif' }}>HyacineAI</span>}
+      {showText && <span style={{ fontSize: size * 0.55, fontWeight: 500, color, letterSpacing: 0.5, fontFamily: '"Inter", "Noto Sans SC", sans-serif' }}>{label}</span>}
     </div>
   );
 }

@@ -11,6 +11,9 @@
 /*.svg
   Cache-Control: public, max-age=86400
 
+/site.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /favicon.svg
   Cache-Control: public, max-age=604800
 
@@ -24,4 +27,10 @@
   Cache-Control: public, max-age=300, must-revalidate
 
 /
+  Cache-Control: public, max-age=300, must-revalidate
+
+/daily/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/cerydra/
   Cache-Control: public, max-age=300, must-revalidate

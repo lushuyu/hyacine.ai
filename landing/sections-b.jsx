@@ -403,7 +403,7 @@ function Footer({ lang }) {
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr 1fr 1fr', gap: isMobile ? 32 : 48, marginBottom: isMobile ? 36 : 60 }}>
           <div>
-            <HyacineLogo size={32} color="#fff" />
+            <HyacineLogo size={32} color="#fff" label="Hyacine Daily" />
             <div style={{ marginTop: 16, fontFamily: '"Noto Serif SC", serif', fontSize: 15, color: '#fff', opacity: 0.7, lineHeight: 1.6, maxWidth: 300 }}>
               {t(COPY.footer.tag, lang)}
             </div>
@@ -420,6 +420,7 @@ function Footer({ lang }) {
               { t: 'Onboarding', href: 'https://github.com/lushuyu/Hyacine/blob/main/docs/ONBOARDING.md' },
             ] },
             { h: COPY.footer.cols.company, items: [
+              { t: t(COPY.footer.org, lang), href: '/' },
               { t: 'Privacy', href: '#privacy' },
               { t: 'License (MIT)', href: 'https://github.com/lushuyu/Hyacine/blob/main/LICENSE' },
               { t: 'Contact', href: 'https://github.com/lushuyu/Hyacine/issues/new' },
@@ -430,15 +431,15 @@ function Footer({ lang }) {
               {col.items.map(it => (
                 <a key={it.t}
                   href={it.href}
-                  target={it.href.startsWith('#') ? undefined : '_blank'}
-                  rel={it.href.startsWith('#') ? undefined : 'noreferrer'}
+                  target={it.href.startsWith('http') ? '_blank' : undefined}
+                  rel={it.href.startsWith('http') ? 'noreferrer' : undefined}
                   style={{ display: 'block', fontSize: 13, color: '#fff', opacity: 0.75, marginBottom: 10, cursor: 'pointer', textDecoration: 'none' }}>{it.t}</a>
               ))}
             </div>
           ))}
         </div>
         <div style={{ paddingTop: 28, borderTop: '1px solid rgba(255,255,255,.12)', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 8 : 0, justifyContent: 'space-between', fontSize: 11, color: '#fff', opacity: 0.4, fontFamily: '"JetBrains Mono", monospace' }}>
-          <span>hyacine.ai · © 2026</span>
+          <a href="/" style={{ color: '#fff', textDecoration: 'none' }}>hyacine.ai · © 2026</a>
           <a href="https://github.com/lushuyu/Hyacine" target="_blank" rel="noreferrer" style={{ color: '#fff', textDecoration: 'none' }}>github.com/lushuyu/Hyacine</a>
         </div>
       </div>

@@ -49,7 +49,7 @@ function InboxMorph({ progress = 0, w = 900, h = 600 }) {
         <rect x={digestX} y={digestY} width={digestW} height={h - 160} rx="14"
           fill="url(#paperGrad)" stroke={LAND.lavender} strokeWidth="1" filter="url(#softShadow)" />
         <text x={digestX + 24} y={digestY + 34} fontFamily="'Noto Serif SC', serif"
-          fontSize="20" fill={LAND.ink} fontWeight="600">Hyacine · Daily Digest</text>
+          fontSize="20" fill={LAND.ink} fontWeight="600">Hyacine Daily · Digest</text>
       </g>
 
       {chips.map((c) => {
@@ -108,7 +108,7 @@ function DigestCard({ compact = false }) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, opacity: 0.7 }}>
           <Pansy size={22} />
-          <div style={{ fontSize: 11, letterSpacing: 3, color: LAND.plum, fontWeight: 600 }}>HYACINE · DAILY DIGEST</div>
+          <div style={{ fontSize: 11, letterSpacing: 3, color: LAND.plum, fontWeight: 600 }}>HYACINE DAILY · DIGEST</div>
         </div>
         <div style={{ fontFamily: '"Noto Serif SC", serif', fontSize: compact ? 22 : 30, fontWeight: 600, color: LAND.ink, letterSpacing: -0.3 }}>
           Tuesday, April 22 — a calm start.

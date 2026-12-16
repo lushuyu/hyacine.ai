@@ -19,7 +19,7 @@ function Nav({ lang, setLang }) {
       transition: 'all .4s cubic-bezier(.2,.7,.2,1)',
     }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: isMobile ? '12px 18px' : '14px 32px', display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 32 }}>
-        <HyacineLogo size={28} color={LAND.ink} />
+        <BrandCrumb product="Daily" productHref="#" />
         <div style={{ flex: 1, display: isMobile ? 'none' : 'flex', gap: 28, justifyContent: 'center' }}>
           {items.map(k => (
             <a key={k}
@@ -31,11 +31,9 @@ function Nav({ lang, setLang }) {
             </a>
           ))}
         </div>
+        {isMobile && <div style={{ flex: 1 }} />}
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
-            style={{ background: 'transparent', border: `1px solid ${LAND.lavender}66`, color: LAND.plum, padding: '6px 12px', borderRadius: 20, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
-            {lang === 'zh' ? 'EN' : '中'}
-          </button>
+          <LangToggle lang={lang} setLang={setLang} />
           <button
             onClick={() => window.open('https://github.com/lushuyu/Hyacine/releases', '_blank', 'noreferrer')}
             style={{

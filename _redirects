@@ -1,6 +1,14 @@
+# Shortcuts — all point at the Hyacine Daily repo (github.com/lushuyu/Hyacine).
 /github       https://github.com/lushuyu/Hyacine                               302
 /releases     https://github.com/lushuyu/Hyacine/releases                      302
 /docs         https://github.com/lushuyu/Hyacine#quickstart                    302
 /changelog    https://github.com/lushuyu/Hyacine/blob/main/CHANGELOG.md        302
 /license      https://github.com/lushuyu/Hyacine/blob/main/LICENSE             302
 /onboarding   https://github.com/lushuyu/Hyacine/blob/main/docs/ONBOARDING.md  302
+
+# Org shortcuts
+/bench        https://bench.hyacine.ai                                         302
+
+# The old landing page moved from / to /daily/. It had no other paths of its
+# own; old in-page links like /#privacy are forwarded to /daily/#privacy
+# client-side by index.html (hashes never reach the server).

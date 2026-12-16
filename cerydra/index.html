@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F4B6C9" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1A1028" media="(prefers-color-scheme: dark)" />
+
+<title>Cerydra — A Discord-first group assistant · Hyacine</title>
+<meta name="description" content="Cerydra：以 Discord 为主场的群组助手。群内问答、群组记忆、内容研究、运维诊断，可选只读美股信息包。每个群一套独立部署。不是交易机器人：不执行交易，不托管账户。" />
+<meta name="application-name" content="Cerydra" />
+<meta name="author" content="lushuyu" />
+
+<link rel="canonical" href="https://hyacine.ai/cerydra/" />
+<link rel="alternate" hreflang="zh-CN" href="https://hyacine.ai/cerydra/" />
+<link rel="alternate" hreflang="en" href="https://hyacine.ai/cerydra/" />
+<link rel="alternate" hreflang="x-default" href="https://hyacine.ai/cerydra/" />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="mask-icon" href="/favicon.svg" color="#9A7ECC" />
+<link rel="apple-touch-icon" href="/favicon.svg" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Hyacine" />
+<meta property="og:title" content="Cerydra — A Discord-first group assistant" />
+<meta property="og:description" content="Group Q&amp;A, group memory, content research, ops diagnostics. One isolated deployment per group. Not a trading bot." />
+<meta property="og:url" content="https://hyacine.ai/cerydra/" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:locale:alternate" content="en_US" />
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Cerydra — A Discord-first group assistant" />
+<meta name="twitter:description" content="Group Q&amp;A, group memory, content research, ops diagnostics. One isolated deployment per group. Not a trading bot." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://unpkg.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/site.css" />
+</head>
+<body>
+<div id="root"></div>
+<div id="hy-boot" aria-hidden="true">
+  <div>
+    <div class="mark">H</div>
+    <div class="tag">CERYDRA</div>
+  </div>
+</div>
+<noscript>
+  <div style="padding:80px 32px;text-align:center;font-family:'Noto Serif SC','Georgia',serif">
+    <h1 style="font-size:48px;margin:0 0 16px;color:#2A1F3D">Cerydra</h1>
+    <p style="font-size:18px;color:#5A4873;max-width:560px;margin:0 auto 12px">以 Discord 为主场的群组助手。不是交易机器人：不执行交易，不托管账户。<br />A Discord-first group assistant. Not a trading bot: no trade execution, no account custody.</p>
+    <p style="font-size:15px;color:#5A4873"><a href="/" style="color:#9A7ECC">← hyacine.ai</a></p>
+  </div>
+</noscript>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="/landing/brand.jsx"></script>
+<script type="text/babel" src="/landing/site-brand.jsx"></script>
+<script type="text/babel" src="/landing/shell.jsx"></script>
+<script type="text/babel" src="/landing/cerydra.jsx"></script>
+<script type="text/babel">
+function App() {
+  const [lang, setLang] = useLang();
+  usePageChrome(lang);
+  return (
+    <div data-screen-label="Cerydra" style={{ background: '#FDFAFF' }}>
+      <SiteNav lang={lang} setLang={setLang} product="Cerydra" productHref="/cerydra/" />
+      <CerydraTop lang={lang} />
+      <CerydraNot lang={lang} />
+      <SiteFooter lang={lang} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

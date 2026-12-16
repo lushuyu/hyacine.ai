@@ -16,7 +16,7 @@ function HyacineAppUI({ scale = 1 }) {
         height: 42, background: '#FBFAFD', borderBottom: '1px solid #EFEAF5',
         display: 'flex', alignItems: 'center', padding: '0 14px', gap: 10,
       }}>
-        <HyacineLogo size={20} showText={true} color={BRAND.ink} />
+        <HyacineLogo size={20} showText={true} color={BRAND.ink} label="Hyacine Daily" />
         <div style={{ flex: 1 }} />
         <div style={{ display: 'flex', gap: 16, color: '#C8BED6', alignItems: 'center' }}>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 6h8" strokeLinecap="round"/></svg>
