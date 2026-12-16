@@ -1,15 +1,48 @@
 import { useLanguage } from '@/lib/language'
 import { Arrow, ProjectMark } from '@/site/marks'
+import { Scores, type Comparison, type ScoreSheet } from '@/site/scores'
 import { Shell } from '@/site/shell'
 
-const benchmarks = [
+// One entry per study. A study is the evaluation of one model; the questions
+// it asks are its comparisons, each of which changes one thing.
+const studies: { href: string; name: string; sheet: ScoreSheet }[] = [
   {
     href: '/research/bench-deepseek-v4.1-flash-1214/',
     name: 'DeepSeek-V4.1-Flash-1214',
-    zh: 'MaxxBench 与 DeepSWE 的实时结果。',
-    en: 'Live results on MaxxBench and DeepSWE.',
+    sheet: {
+      snapshot: import.meta.env.VITE_BENCH_1214_SNAPSHOT ?? 'https://bench.hyacine.ai/api/snapshot',
+      harnesses: { mswea: 'mini-swe-agent', cc: 'Claude Code' },
+      comparisons: [
+        {
+          title: { zh: 'MaxxBench 对 DeepSWE', en: 'MaxxBench vs DeepSWE' },
+          columns: ['MaxxBench', 'DeepSWE v1.1'],
+          rows: [{ label: 'mini-swe-agent', cells: ['maxx/mswea', 'deepswe/mswea'] }],
+        },
+        {
+          title: { zh: 'mini-swe-agent 对 Claude Code', en: 'mini-swe-agent vs Claude Code' },
+          columns: ['mini-swe-agent', 'Claude Code'],
+          rows: [
+            { label: 'MaxxBench', cells: ['maxx/mswea', 'maxx/cc'] },
+            { label: 'DeepSWE v1.1', cells: ['deepswe/mswea', 'deepswe/cc'] },
+          ],
+        },
+        {
+          title: { zh: 'Terminal-Bench', en: 'Terminal-Bench' },
+          columns: ['Claude Code'],
+          rows: [
+            { label: 'Terminal-Bench 4.1', cells: ['tb41/cc'] },
+            { label: 'Terminal-Bench-Science', cells: ['tbsci/cc'] },
+          ],
+        },
+      ],
+    },
   },
 ]
+
+// A study's page shows only one comparison's runs when told which they are:
+// `?runs=` takes run keys, written bench-harness.
+const viewOf = (href: string, { rows }: Comparison) =>
+  `${href}?runs=${[...new Set(rows.flatMap((row) => row.cells))].map((cell) => cell.replace('/', '-')).join(',')}`
 
 export function ResearchPage() {
   const [lang, setLang] = useLanguage()
@@ -27,16 +60,17 @@ export function ResearchPage() {
       </section>
 
       <section className="index" aria-labelledby="benchmarks-title">
-        <h2 id="benchmarks-title">{zh ? '评测' : 'Benchmarks'}<sup aria-hidden="true">{String(benchmarks.length).padStart(2, '0')}</sup></h2>
+        <h2 id="benchmarks-title">{zh ? '评测' : 'Benchmarks'}<sup aria-hidden="true">{String(studies.length).padStart(2, '0')}</sup></h2>
         <ul>
-          {benchmarks.map((benchmark) => (
-            <li key={benchmark.href}>
-              <a href={benchmark.href} className="project">
+          {studies.map((study) => (
+            <li key={study.href}>
+              {/* The name's link covers the whole row; each comparison is a link of its own on top of it. */}
+              <div className="project scored">
                 <ProjectMark project="bench" />
-                <h3 lang="en">{benchmark.name}</h3>
-                <p>{benchmark[lang]}</p>
+                <h3 lang="en"><a href={study.href}>{study.name}</a></h3>
                 <Arrow direction="right" />
-              </a>
+                <Scores sheet={study.sheet} lang={lang} link={(comparison) => viewOf(study.href, comparison)} />
+              </div>
             </li>
           ))}
         </ul>
