@@ -10,12 +10,12 @@ const descriptions = {
     en: 'Your chosen LLM turns Outlook mail and calendar events into one structured email digest each morning. Open source and self-hostable.',
   },
   bench: {
-    zh: <>大语言模型评测看板，实时展示 MaxxBench 和 DeepSWE 的<span>运行进度。</span></>,
-    en: 'Follow the lab’s LLM evaluations on a live dashboard of MaxxBench and DeepSWE runs.',
+    zh: <>研究大语言模型的能力<span>与评测方法，</span>MaxxBench、DeepSWE 的<span>实验结果</span>持续公开。</>,
+    en: 'Research on what LLMs can do and how to measure it. Results from MaxxBench and DeepSWE runs are published as they come in.',
   },
   cerydra: {
-    zh: <>在 Discord 群里<span>回答问题，</span><span>记住讨论内容，</span>帮大家查资料、排查运维故障。</>,
-    en: 'A Discord-first assistant for group Q&A, shared memory, content research and ops diagnostics.',
+    zh: <>金融私域 Agent：在社群里<span>解答问题、</span><span>记住讨论、</span><span>查找资料，</span><span>可选只读的</span><span>美股信息。</span><span>每个客户</span>独立部署。</>,
+    en: 'An agent for private finance communities. It answers questions in the group, remembers past discussions and researches content, with an optional read-only US stock pack. Deployed separately for each customer.',
   },
 }
 
@@ -27,11 +27,10 @@ export function HomePage() {
     <Shell lang={lang} setLang={setLang}>
       <section className="intro">
         <div className="statement">
-          <p className="kicker">{zh ? '一个人的独立实验室' : 'A one-person independent lab'}</p>
           {zh ? (
-            <h1 className="mission">评测大语言模型<br />用它们构建<em>智能体</em></h1>
+            <h1 className="mission">研究大语言模型<br />用它们构建<em>智能体</em></h1>
           ) : (
-            <h1 className="mission">Evaluating LLMs<br />and building the<br /><em>agents</em> they power</h1>
+            <h1 className="mission">Researching LLMs<br />and building the<br /><em>agents</em> they power</h1>
           )}
           <div className="actions">
             <JumpLink href="#work">{zh ? '浏览项目' : 'View projects'}</JumpLink>

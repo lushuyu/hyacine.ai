@@ -6,7 +6,7 @@ import { Arrow, GitHub, Pansy } from './marks'
 
 export const projects = [
   { id: 'daily', name: 'Hyacine Daily', href: '/daily/' },
-  { id: 'bench', name: 'Bench', href: 'https://bench.hyacine.ai' },
+  { id: 'bench', name: 'Hyacine LLM Research', href: 'https://bench.hyacine.ai' },
   { id: 'cerydra', name: 'Cerydra', href: '/cerydra/' },
 ] as const
 
@@ -49,8 +49,8 @@ export function Shell({ lang, setLang, product, children }: ShellProps) {
   return (
     <div className="page" id="top">
       <header className="masthead">
-        <a className="wordmark" href="/" aria-label={zh ? 'Hyacine 首页' : 'Hyacine home'}>
-          <Pansy /> Hyacine
+        <a className="wordmark" href="/" aria-label={zh ? 'Hyacine.AI 首页' : 'Hyacine.AI home'}>
+          <Pansy /> Hyacine.AI
         </a>
         <nav aria-label={zh ? '项目' : 'Projects'}>{links}</nav>
         <GlassTabs
@@ -65,7 +65,10 @@ export function Shell({ lang, setLang, product, children }: ShellProps) {
       </header>
       <main>{children}</main>
       <footer>
-        <a className="signature" href="/"><Pansy />© 2026 Hyacine</a>
+        <div className="signature">
+          <a href="/" aria-label={zh ? 'Hyacine.AI 首页' : 'Hyacine.AI home'}><Pansy /></a>
+          <span>© 2026 Hyacine.AI by <a href="https://lushuyu.com">Lu Shuyu</a></span>
+        </div>
         <nav aria-label={zh ? '页尾导航' : 'Footer'}>{links}<GitHubLink /></nav>
         <a className="top-link" href="#top" aria-label={zh ? '回到顶部' : 'Back to top'}><Arrow direction="up" /></a>
       </footer>

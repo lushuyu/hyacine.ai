@@ -1,14 +1,14 @@
 # hyacine.ai
 
-Hyacine is a one-person independent lab. This repository builds the public site for Cloudflare Pages.
+Hyacine.AI by Lu Shuyu. This repository builds the public site for Cloudflare Pages.
 See [DESIGN.md](DESIGN.md) for the visual direction and review checklist.
 
 | Address | Purpose |
 |---|---|
 | `/` | Lab introduction and project index |
 | `/daily/` | [Hyacine Daily](https://github.com/lushuyu/Hyacine), a self-hostable Outlook digest |
-| [bench.hyacine.ai](https://bench.hyacine.ai) | LLM evaluation dashboard, hosted separately |
-| `/cerydra/` | Discord group assistant, example questions, deployment and trading limits |
+| [bench.hyacine.ai](https://bench.hyacine.ai) | Hyacine LLM Research, hosted separately |
+| `/cerydra/` | Agent for private finance communities, example questions, deployment and trading limits |
 
 ## Local development
 

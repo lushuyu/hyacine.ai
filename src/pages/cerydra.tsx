@@ -34,8 +34,8 @@ export function CerydraPage() {
           <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>
           <h1 lang="en">Cerydra</h1>
           <p className="summary">
-            {zh ? <>为 Discord 群组设计的智能助手。<span>每个客户或群组</span>独立部署，彼此隔离。</>
-              : 'A Discord-first group assistant. Each customer or group gets its own isolated deployment.'}
+            {zh ? <>金融私域 Agent。<br />每个客户或群组独立部署，彼此隔离。</>
+              : 'An agent for private finance communities. Each customer or group gets its own isolated deployment.'}
           </p>
           <div className="actions">
             <JumpLink href="#examples">{zh ? '查看提问示例' : 'See example questions'}</JumpLink>
