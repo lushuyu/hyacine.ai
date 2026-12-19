@@ -4,8 +4,23 @@ import { Scores, type ScoreSheet } from '@/site/scores'
 import { Shell } from '@/site/shell'
 
 // One entry per study. A study is the evaluation of one model; the questions
-// it asks are its comparisons, each of which changes one thing.
+// it asks are its comparisons, each of which changes one thing. Newest first.
 const studies: { href: string; name: string; sheet: ScoreSheet }[] = [
+  {
+    href: '/research/bench-muse-glimmer-1.5/',
+    name: 'Muse-Glimmer-1.5',
+    sheet: {
+      snapshot: import.meta.env.VITE_BENCH_MUSE_GLIMMER_SNAPSHOT ?? 'https://bench.hyacine.ai/m/muse-glimmer-1.5/api/snapshot',
+      harnesses: { mswea: 'mini-swe-agent' },
+      comparisons: [
+        {
+          title: { zh: 'MaxxBench 与 DeepSWE', en: 'MaxxBench and DeepSWE' },
+          columns: ['MaxxBench', 'DeepSWE v1.1'],
+          rows: [{ label: 'mini-swe-agent', cells: ['maxx/mswea', 'deepswe/mswea'] }],
+        },
+      ],
+    },
+  },
   {
     href: '/research/bench-deepseek-v4.1-flash-1214/',
     name: 'DeepSeek-V4.1-Flash-1214',
