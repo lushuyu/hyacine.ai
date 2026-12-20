@@ -28,8 +28,8 @@ export function HatbPage() {
             {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
           </div>
           <p className="dek">
-            {zh ? '同一个模型、不设 token 上限，智能体团队比单个智能体能多解出多少科学任务，又要多花多少钱？'
-              : 'With the same model and no token limit, how many more science tasks does a team of agents solve than a single agent, and at what cost?'}
+            {zh ? 'HATB 探查智能体团队能把模型的能力上限推高多少，同时报告解题率和每题成本。题目取自 Terminal-Bench 和 ScienceAgentBench 中偏科研的部分。'
+              : 'HATB probes how far a team of agents can push a model past what it reaches on its own, reporting the solve rate and the cost per task alongside. The tasks are the research-leaning parts of Terminal-Bench and ScienceAgentBench.'}
           </p>
           <div className="hatb-facts">
             <span>{model.name}</span>
