@@ -440,13 +440,13 @@ function About({ lang }: { lang: Language }) {
     ? ['单位：百分点（pp）', '对照：单干', '费用：按公开 API 价格估算', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
     : ['Unit: percentage points (pp)', 'Baseline: Solo', 'Cost: at the public API price', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
   const steps = zh ? [
-    <>所有配置用同一个模型、同一批题，都不设 token 上限：智能体自己交卷，或者撞上题目的时限（Terminal-Bench-Science 8 小时，ScienceAgentBench 2 小时）才结束。8 种配置 × 48 道测试题（每个任务集 24 道）× 每题 2 次，共 768 次尝试。</>,
+    <>所有配置用同一个模型、同一批题，都不设 token 上限：智能体自己交卷，或者撞上时限才结束。请求在上游要排队，所以时限放宽到题目原定的 3 倍：Terminal-Bench-Science 24 小时，ScienceAgentBench 3 小时。8 种配置 × 48 道测试题（每个任务集 24 道）× 每题 2 次，共 768 次尝试。</>,
     <>通过率：每题先对 2 次尝试取平均，再对题取平均。HATI = 团队通过率 − <b>单干</b>通过率，按题配对，单位是百分点；+5 表示每 100 题多解出 5 题。「全部」一列是两个任务集等权平均，不是把题混在一起算。<b>单干多次择优</b>不算 HATI，只是图上的一个对比点。</>,
     <>费用：每次尝试用掉的 token 按模型的公开 API 价格折成美元，输入分命中缓存和未命中，输出单算。每题费用是每次尝试的平均费用；「单干的几倍」是团队的每题费用除以单干的，两者用同一批题。</>,
     <>置信区间：配对 bootstrap 重抽 10,000 次。每个任务集内有放回地重抽题，每题内再重抽尝试，团队和单干用同一组题；取 2.5% 和 97.5% 分位作 95% 区间。p 值是双侧的，由重抽结果落在 0 两侧的比例得出。</>,
     <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值做了 Holm 校正：「全部」一列把 6 种团队形式算作一组 6 个检验，各任务集的列把 6 种形式 × 2 个任务集算作一组 12 个检验。校正后 p &lt; 0.05 画成实心点，否则是空心点。</>,
   ] : [
-    <>Every configuration uses the same model and the same tasks, with no token limit: an attempt ends when the agents hand in, or when it reaches the task's time limit (8 hours for Terminal-Bench-Science, 2 hours for ScienceAgentBench). 8 configurations × 48 test tasks (24 per family) × 2 attempts each make 768 attempts.</>,
+    <>Every configuration uses the same model and the same tasks, with no token limit: an attempt ends when the agents hand in, or when it reaches the time limit. Requests queue at the provider, so the limit is three times the task's own: 24 hours for Terminal-Bench-Science, 3 hours for ScienceAgentBench. 8 configurations × 48 test tasks (24 per family) × 2 attempts each make 768 attempts.</>,
     <>A pass rate averages each task's 2 attempts, then the tasks. HATI = team pass rate − <b>Solo</b> pass rate, paired task by task, in percentage points; +5 means 5 more tasks solved per 100. The All column weights the two families equally; it does not pool their tasks. <b>Solo, best of several</b> gets no HATI; it is one more point on the chart.</>,
     <>Cost: the tokens of each attempt are priced at the model's public API rates, input split into cache hits and misses, output on its own. Cost per task is the mean cost of an attempt; "× Solo cost" divides a team's cost per task by Solo's, on the same tasks.</>,
     <>The interval comes from a paired bootstrap with 10,000 resamples: tasks are drawn with replacement within each family, then attempts within each task, the same tasks for team and Solo; the 2.5th and 97.5th percentiles make the 95% interval. p-values are two-sided, from the share of resamples on either side of 0.</>,
