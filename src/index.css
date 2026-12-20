@@ -690,3 +690,38 @@ footer nav { font-size: 14px; gap: 26px; }
   .hatb-run { grid-template-columns: minmax(0, 1fr) 56px; gap: 10px; padding-block: 8px 10px; }
   .hatb-run > span { font-size: 14px; text-align: right; }
 }
+
+/* HATB: usage and cost, set out as on the benchmark pages. */
+.hatb-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.hatb-figures dt { font-size: 13px; color: var(--muted); }
+.hatb-figures dd { margin: 6px 0 0; font-size: 30px; font-weight: 550; letter-spacing: -.01em; white-space: nowrap; }
+.hatb-figures dd small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.hatb-split-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--rule); }
+.hatb-split-bar i { display: block; height: 100%; }
+[data-part="output"] { --part: var(--violet); }
+[data-part="miss"] { --part: color-mix(in srgb, var(--violet) 45%, white); }
+[data-part="hit"] { --part: #c9c8d6; }
+.hatb-split-bar i { background: var(--part); }
+.hatb-split ul { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.hatb-split li { display: flex; align-items: baseline; gap: 8px; }
+.hatb-split li[data-part]::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--part); align-self: center; }
+.hatb-split b { font-weight: 550; color: var(--ink); }
+.hatb-price { margin: 16px 0 22px; font-size: 13px; color: var(--muted); }
+.hatb-price a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; }
+.hatb-price a:is(:hover, :focus-visible) { color: var(--violet); }
+.hatb-usage thead th:first-child { width: 26%; }
+.hatb-usage thead th { font-size: 13px; font-weight: 500; color: var(--muted); }
+.hatb-usage td { padding-block: 12px; font-size: 15px; white-space: nowrap; }
+.hatb-usage tbody th small { margin-left: 10px; font: 12px var(--mono); color: var(--violet); white-space: nowrap; }
+.hatb .hatb-usage tr > :not(:first-child) { padding-inline: 8px; text-align: right; }
+@media (max-width: 1050px) {
+  .hatb-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .hatb-figures dd { font-size: 24px; }
+  .hatb-split ul { gap: 6px 18px; }
+  .hatb-usage thead { display: none !important; }
+  .hatb .hatb-usage tr { column-gap: 0; row-gap: 6px; padding-bottom: 10px; }
+  .hatb .hatb-usage tr > :not(:first-child) { flex: 0 0 25%; padding: 0; text-align: left; font-size: 14px; }
+  .hatb-usage td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
+}

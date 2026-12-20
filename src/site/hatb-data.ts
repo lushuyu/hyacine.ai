@@ -30,6 +30,19 @@ type Breakdown = Partial<Estimate> & {
 type Metrics = Record<string, number | null>
 // How far the runs have got: per `<config>@<tier>/<family>`, tasks finished out of planned.
 type Progress = { updated?: string; runs?: Record<string, { done?: number; planned?: number }> }
+// Tokens, speed and cost at the model's public API price, per `<config>@<tier>` and in total.
+type Spend = {
+  attempts?: number
+  tokens?: { output?: number; input_miss?: number; input_hit?: number }
+  cost?: number
+  tps?: number
+  seconds_median?: number
+}
+type Usage = {
+  price?: { currency?: string; label?: { zh?: string; en?: string }; url?: string; per_million?: { input_hit?: number; input_miss?: number; output?: number } }
+  total?: Spend
+  runs?: Record<string, Spend>
+}
 type Model = {
   name?: string
   solo_choice?: Record<string, string>
@@ -38,6 +51,7 @@ type Model = {
   mean_spend?: Metrics
   spend_per_solve?: Metrics
   progress?: Progress
+  usage?: Usage
 }
 type Results = {
   sample?: boolean
@@ -108,6 +122,43 @@ function readProgress(progress: Progress | undefined, families: string[]) {
   return { rows, total, updated }
 }
 
+function readSpend(spend?: Spend) {
+  if (!spend) return undefined
+  const parts = [count(spend.tokens?.output), count(spend.tokens?.input_miss), count(spend.tokens?.input_hit)]
+  const tokens = parts.every((n) => n === undefined) ? undefined : parts.reduce<number>((a, b) => a + (b ?? 0), 0)
+  const attempts = count(spend.attempts)
+  const cost = count(spend.cost)
+  const input = (parts[1] ?? 0) + (parts[2] ?? 0)
+  return {
+    attempts, tokens, cost,
+    split: parts,
+    hit: parts[2] !== undefined && input > 0 ? parts[2] / input : undefined,
+    perAttempt: cost !== undefined && attempts ? cost / attempts : undefined,
+    tps: count(spend.tps),
+    seconds: count(spend.seconds_median),
+  }
+}
+
+function readUsage(usage?: Usage) {
+  const rows = Object.entries(usage?.runs ?? {}).flatMap(([key, spend]) => {
+    const match = run.exec(key)
+    const read = readSpend(spend)
+    return match && !match[3] && read ? [{ code: match[1] as Config, tier: Number(match[2]), ...read }] : []
+  }).sort((a, b) => configs.indexOf(a.code) - configs.indexOf(b.code) || a.tier - b.tier)
+  const price = usage?.price
+  const rates = price?.per_million
+  return {
+    rows,
+    total: readSpend(usage?.total),
+    price: rates && [rates.input_hit, rates.input_miss, rates.output].some((n) => count(n) !== undefined) ? {
+      currency: price?.currency ?? 'USD',
+      label: price?.label,
+      url: price?.url && /^https:\/\//.test(price.url) ? price.url : undefined,
+      rates: [count(rates.input_hit), count(rates.input_miss), count(rates.output)],
+    } : undefined,
+  }
+}
+
 function readResults(data: Results) {
   const { families, tiers } = dimensions(data)
   const counts = families.map((family) => data.n_tasks?.[family])
@@ -137,7 +188,7 @@ function readResults(data: Results) {
         }),
       })),
     }))
-    return { id, name: model.name ?? id, pooled, divisibility, panels, progress: readProgress(model.progress, families) }
+    return { id, name: model.name ?? id, pooled, divisibility, panels, progress: readProgress(model.progress, families), usage: readUsage(model.usage) }
   })
   return { sample: data.sample === true, models, tasks, tiers }
 }

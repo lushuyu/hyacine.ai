@@ -12,7 +12,7 @@ export function HatbPage() {
   const { models, sample, tasks, tiers, placeholder } = useHatb()
   const [selection, setSelection] = useState('')
   const model = models.find(({ id }) => id === selection) ?? models[0]
-  const { panels, pooled, divisibility, progress } = model
+  const { panels, pooled, divisibility, progress, usage } = model
   const families = panels.map(({ name, solo, gains }) => ({ name, solo: solo ?? '—', gains }))
   const columns = placeholder || pooled.some(Boolean)
     ? [...families, { name: zh ? '全部' : 'All', gains: pooled }]
@@ -71,6 +71,8 @@ export function HatbPage() {
         )}
 
         {progress.rows.length > 0 && <Runs progress={progress} panels={panels} lang={lang} />}
+
+        {(usage.total || usage.rows.length > 0) && <UsageSection usage={usage} lang={lang} />}
       </div>
     </Shell>
   )
@@ -307,6 +309,101 @@ function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[];
           ))}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+type Usage = ReturnType<typeof useHatb>['models'][number]['usage']
+
+function money(value: number | undefined, currency = 'USD') {
+  if (value === undefined) return '—'
+  const sign = currency === 'USD' ? '$' : currency === 'CNY' ? '¥' : ''
+  const digits = value < 1 ? 3 : 2
+  return sign + value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + (sign ? '' : ' ' + currency)
+}
+
+function duration(seconds?: number) {
+  if (seconds === undefined) return '—'
+  const s = Math.round(seconds)
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
+  return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(r).padStart(2, '0')}s`
+}
+
+const percent = (value?: number) => (value === undefined ? '—' : (value * 100).toFixed(1) + '%')
+const short = (value?: number) => (value === undefined ? '—' : tokens(value))
+
+// Tokens, speed and cost, as the benchmark pages show them: the totals, how the
+// tokens split, the price they are counted at, then one row per configuration.
+function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
+  const zh = lang === 'zh'
+  const { total, rows, price } = usage
+  const currency = price?.currency ?? 'USD'
+  const parts = [
+    { key: 'output', label: zh ? '输出' : 'Output' },
+    { key: 'miss', label: zh ? '输入（未命中缓存）' : 'Input, cache miss' },
+    { key: 'hit', label: zh ? '输入（命中缓存）' : 'Input, cache hit' },
+  ]
+  const sum = total?.tokens ?? 0
+  const head = zh
+    ? ['配置', '尝试', 'token', '缓存命中', '输出 TPS', '中位用时', '费用', '每次尝试']
+    : ['Configuration', 'Attempts', 'Tokens', 'Cache hits', 'Output TPS', 'Median time', 'Cost', 'Per attempt']
+  return (
+    <section className="index" data-anchor="usage">
+      <div className="hatb-heading">
+        <h2>{zh ? '用量与费用' : 'Usage and cost'}</h2>
+        <span>{zh ? 'API 费用估算' : 'Estimated API cost'}</span>
+      </div>
+      {total && (
+        <dl className="hatb-figures">
+          <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.cost, currency)}<small>{currency}</small></dd></div>
+          <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
+          <div><dt>{zh ? '输出 TPS' : 'Output TPS'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
+          <div><dt>{zh ? '每次尝试中位用时' : 'Median time per attempt'}</dt><dd>{duration(total.seconds)}</dd></div>
+        </dl>
+      )}
+      {total && sum > 0 && (
+        <div className="hatb-split">
+          <div className="hatb-split-bar" aria-hidden="true">
+            {total.split.map((n, i) => <i key={parts[i].key} data-part={parts[i].key} style={{ width: (100 * (n ?? 0)) / sum + '%' }} />)}
+          </div>
+          <ul>
+            {total.split.map((n, i) => (
+              <li key={parts[i].key} data-part={parts[i].key}>
+                <span>{parts[i].label}</span>
+                <b>{n === undefined ? '—' : n.toLocaleString('en-US')}</b>
+                <small>{n === undefined ? '' : Math.round((100 * n) / sum) + '%'}</small>
+              </li>
+            ))}
+            <li><span>{zh ? '输入缓存命中率' : 'Input cache hit rate'}</span><b>{percent(total.hit)}</b></li>
+          </ul>
+        </div>
+      )}
+      {price && (
+        <p className="hatb-price">
+          {price.label && <>{price.label[lang] ?? price.label.en ?? price.label.zh} · </>}
+          {zh ? '每百万 token' : 'Per million tokens'} · {zh ? '缓存命中' : 'cache hit'} {money(price.rates[0], currency)}，{zh ? '未命中' : 'cache miss'} {money(price.rates[1], currency)}，{zh ? '输出' : 'output'} {money(price.rates[2], currency)}
+          {price.url && <> · <a href={price.url} target="_blank" rel="noopener noreferrer">{zh ? '价格页' : 'Pricing'} ↗</a></>}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <table className="hatb-usage">
+          <thead><tr>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.code + '@' + row.tier}>
+                <th scope="row"><span>{row.code}</span>{labels[row.code][lang]}<small>{row.tier}B</small></th>
+                <td data-label={head[1]}>{row.attempts ?? '—'}</td>
+                <td data-label={head[2]}>{short(row.tokens)}</td>
+                <td data-label={head[3]}>{percent(row.hit)}</td>
+                <td data-label={head[4]}>{row.tps === undefined ? '—' : Math.round(row.tps)}</td>
+                <td data-label={head[5]}>{duration(row.seconds)}</td>
+                <td data-label={head[6]}>{money(row.cost, currency)}</td>
+                <td data-label={head[7]}>{money(row.perAttempt, currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   )
 }
