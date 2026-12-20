@@ -567,3 +567,107 @@ footer nav { font-size: 14px; gap: 26px; }
 @media (max-width: 380px) {
   .research-columns .scored h3 { font-size: 4.8vw; }
 }
+
+/* HATB — research index, benchmark tables and spending curves. */
+.hatb-index { margin-bottom: 60px; }
+.hatb-index .project { grid-template-columns: 58px minmax(0, 1fr) 32% 32px; padding-block: 24px; }
+.hatb-index .project-mark { width: 46px; }
+.hatb-index .project h3 { white-space: normal; }
+.hatb-index .project > svg:last-child { width: 24px; }
+.hatb-sample { display: inline-block; font: 12px/1.6 var(--mono), "Noto Sans SC"; color: var(--violet); white-space: nowrap; }
+.hatb-mini { color: var(--muted); font: 12px/18px var(--mono); }
+.hatb-mini > span { display: block; margin-bottom: 4px; }
+.hatb-mini > div { display: grid; grid-template-columns: 2ch 1fr 6ch; gap: 12px; }
+.hatb-mini span:last-child { text-align: right; color: var(--ink); }
+.hatb-mark { width: 100%; height: 100%; overflow: visible; color: var(--violet); }
+.hatb-mini .hatb-mark { height: 18px; }
+
+.hatb { padding-top: 36px; font-variant-numeric: tabular-nums; }
+.hatb-title, .hatb-facts, .hatb-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; }
+.hatb h1 { font-size: min(4.65vw, 66px); line-height: 1.07; }
+.hatb .dek { max-width: 100%; margin-top: 14px; }
+.hatb-facts { margin-top: 22px; font: 13px/1.6 var(--mono), "Noto Sans SC"; color: var(--muted); overflow-wrap: anywhere; }
+.hatb-facts span:first-child { color: var(--ink); }
+.hatb[data-placeholder] .hatb-title::after { content: ""; width: 144px; height: 19px; }
+.hatb[data-placeholder] .hatb-facts span:first-child { min-width: 106px; }
+.hatb-models { margin-top: 16px; overflow-x: auto; padding-block: 3px; }
+.hatb .index { margin-top: 64px; }
+.hatb-heading { justify-content: space-between; margin-bottom: 18px; }
+.hatb-heading h2 { margin: 0; }
+.hatb-heading span { font-size: 13px; color: var(--muted); }
+.hatb[data-placeholder] [data-anchor="families"] .hatb-heading span { min-width: 225px; }
+.hatb-heading b { font-weight: 500; margin-left: 12px; color: var(--violet); }
+.hatb table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; border-bottom: 1px solid var(--rule); }
+.hatb tr, .hatb-panels { border-top: 1px solid var(--rule); }
+.hatb th, .hatb figcaption { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.hatb thead th { vertical-align: bottom; padding-block: 15px 10px; }
+.hatb thead th:first-child { width: 21%; color: var(--muted); font-size: 13px; font-weight: 500; }
+.hatb thead small { display: inline-block; min-width: 2ch; font: 12px var(--mono); color: var(--violet); margin-left: 8px; }
+.hatb tbody th { padding-block: 12px; padding-left: 36px; font-weight: 500; line-height: 1.35; }
+.hatb tbody th span { float: left; margin-left: -36px; font: 13px/1.6 var(--mono); color: var(--muted); }
+.hatb tr > :not(:first-child) { padding-inline: 24px 4px; }
+.hatb-cell { display: grid; grid-template-columns: minmax(0, 1fr) 108px; align-items: center; gap: 10px; }
+.hatb-cost .hatb-cell { grid-template-columns: minmax(0, 1fr) 66px; gap: 22px; }
+.hatb tbody .hatb-mark { height: 68px; }
+.hatb-cost tbody .hatb-mark { height: 54px; }
+.hatb-value { text-align: right; font-size: 18px; font-weight: 550; }
+.hatb-value small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.hatb-axis { margin-top: 12px; display: grid; grid-template-columns: 1fr auto 1fr; color: var(--muted); font-size: 12px; font-weight: 400; }
+.hatb-axis span:first-child { text-align: left; }
+.hatb-axis span:last-child { text-align: right; }
+.hatb-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
+.hatb figcaption { margin-top: 16px; }
+.hatb-line { margin: 28px 36px 0 48px; }
+.hatb-line svg { overflow: visible; font-size: 13px; }
+.hatb-line .hatb-axis { margin-inline: -30px; grid-template-columns: 60px 1fr 60px; }
+.hatb-line .hatb-axis span { text-align: center; }
+
+@media (max-width: 1180px) {
+  .hatb tr > :not(:first-child) { padding-inline: 18px 4px; }
+  .hatb-cell { grid-template-columns: minmax(0, 1fr) 96px; }
+  .hatb-value small { font-size: 12px; }
+  .hatb th { font-size: 14px; }
+}
+@media (max-width: 1050px) {
+  .hatb-index .project { grid-template-columns: 70px minmax(0, 1fr) 30% 36px; }
+  .hatb-index .project-mark { width: 54px; }
+  .hatb table:not(.hatb-cost) .hatb-cell { display: block; }
+  .hatb table:not(.hatb-cost) .hatb-value { text-align: center; }
+  .hatb table:not(.hatb-cost) .hatb-mark { height: 28px; }
+  .hatb table:not(.hatb-cost) td { padding-block: 6px 10px; }
+  .hatb .hatb-cost .hatb-cell { gap: 8px; }
+}
+@media (max-width: 820px) {
+  .hatb-index .project { grid-template-columns: 56px minmax(0, 1fr) 32px; row-gap: 16px; }
+  .hatb-index .project-mark { width: 46px; }
+  .hatb-mini { grid-column: 2; }
+  .hatb-panels { gap: 24px; }
+}
+@media (max-width: 720px) {
+  .hatb-index { margin-bottom: 48px; }
+  .hatb-index .project { grid-template-columns: 44px minmax(0, 1fr) 26px; }
+  .hatb-index .project-mark { width: 42px; }
+  .hatb-index .project > div:first-of-type { min-height: 72px; }
+  .hatb-mini { grid-column: 1 / -1; }
+  .hatb { padding-top: 22px; }
+  .hatb h1 { font-size: min(10vw, 52px); }
+  .hatb-facts { font-size: 12px; gap: 5px 16px; }
+  .hatb .index { margin-top: 48px; }
+  .hatb-heading { gap: 4px; margin-bottom: 14px; }
+  .hatb-panels { grid-template-columns: minmax(0, 1fr); }
+  .hatb table, .hatb thead, .hatb tbody { display: block; }
+  .hatb tr { display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .hatb thead tr { align-items: end; }
+  .hatb thead th:first-child { display: none; }
+  .hatb thead th { padding-block: 12px 8px; font-size: 13px; text-align: center; line-height: 1.35; }
+  .hatb thead small { display: block; margin: 4px 0 0; }
+  .hatb tbody th { flex-basis: 100%; padding: 10px 0 0 30px; }
+  .hatb tbody th span { margin-left: -30px; }
+  .hatb tr > :not(:first-child) { flex: 1; min-width: 0; padding-inline: 4px; }
+  .hatb .hatb-cost .hatb-cell { display: block; }
+  .hatb .hatb-cost .hatb-mark { height: 28px; }
+  .hatb .hatb-cost td { padding-block: 6px 10px; }
+  .hatb-value { text-align: center; font-size: 16px; }
+  .hatb-axis { font-size: 11px; }
+  .hatb table:not(.hatb-cost) .hatb-axis { margin-top: 8px; }
+}
