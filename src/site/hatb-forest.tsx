@@ -34,16 +34,14 @@ export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
   )
 }
 
+// The index so far, one row per team shape; the caller names the benchmark.
 export function HatbPreview({ lang }: { lang: Language }) {
   const { sample, models } = useHatb()
   const { pooled } = models[0]
   const limit = extent(pooled)
   return (
     <>
-      <div>
-        <h3 lang="en">Hyacine Agent Team Benchmark</h3>
-        {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
-      </div>
+      {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
       <div className="hatb-mini">
         <span>HATI (pp)</span>
         {teams.map((team, i) => (
