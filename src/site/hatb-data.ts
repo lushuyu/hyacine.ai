@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 export const teams = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const
 export const configs = ['S0', 'S1', ...teams] as const
 const series = ['S1', 'F1'] as const
+const run = /^(S[01]|F[1-6])@([\d.]+)(?:\/(.+))?$/
 const classes = ['parallel', 'sequential', 'tool'] as const
 
 export const labels = {
@@ -27,6 +28,8 @@ type Breakdown = Partial<Estimate> & {
   divisibility?: Record<string, Estimate>
 }
 type Metrics = Record<string, number | null>
+// How far the runs have got: per `<config>@<tier>/<family>`, tasks finished out of planned.
+type Progress = { updated?: string; runs?: Record<string, { done?: number; planned?: number }> }
 type Model = {
   name?: string
   solo_choice?: Record<string, string>
@@ -34,6 +37,7 @@ type Model = {
   pass_rates?: Metrics
   mean_spend?: Metrics
   spend_per_solve?: Metrics
+  progress?: Progress
 }
 type Results = {
   sample?: boolean
@@ -65,16 +69,43 @@ function dimensions(data: Results) {
     for (const team of teams) {
       for (const family of Object.keys(model.hati?.[team]?.families ?? {})) families.add(family)
     }
-    for (const metrics of [model.pass_rates, model.mean_spend, model.spend_per_solve]) {
+    for (const metrics of [model.pass_rates, model.mean_spend, model.spend_per_solve, model.progress?.runs]) {
       for (const key of Object.keys(metrics ?? {})) {
-        const match = /^(?:S[01]|F[1-6])@([\d.]+)(?:\/(.+))?$/.exec(key)
+        const match = run.exec(key)
         if (!match) continue
-        if (!data.tiers && positive(Number(match[1]))) tiers.add(Number(match[1]))
-        if (match[2]) families.add(match[2])
+        if (!data.tiers && positive(Number(match[2]))) tiers.add(Number(match[2]))
+        if (match[3]) families.add(match[3])
       }
     }
   }
   return { families: [...families], tiers: [...tiers].sort((a, b) => a - b) }
+}
+
+function count(value?: number) {
+  return value != null && Number.isFinite(value) && value >= 0 ? value : undefined
+}
+
+// One row per configuration and budget tier that has runs, in the order of `configs`.
+function readProgress(progress: Progress | undefined, families: string[]) {
+  const keys = new Map<string, { code: Config; tier: number }>()
+  for (const key of Object.keys(progress?.runs ?? {})) {
+    const match = run.exec(key)
+    if (match && match[3]) keys.set(match[1] + '@' + match[2], { code: match[1] as Config, tier: Number(match[2]) })
+  }
+  const rows = [...keys.values()]
+    .sort((a, b) => configs.indexOf(a.code) - configs.indexOf(b.code) || a.tier - b.tier)
+    .map(({ code, tier }) => ({
+      code, tier,
+      cells: families.map((family) => {
+        const cell = progress?.runs?.[code + '@' + tier + '/' + family]
+        const planned = count(cell?.planned)
+        return planned ? { done: Math.min(count(cell?.done) ?? 0, planned), planned } : undefined
+      }),
+    }))
+  const cells = rows.flatMap(({ cells }) => cells.filter((cell) => cell !== undefined))
+  const total = cells.reduce((sum, { done, planned }) => ({ done: sum.done + done, planned: sum.planned + planned }), { done: 0, planned: 0 })
+  const updated = progress?.updated && !Number.isNaN(Date.parse(progress.updated)) ? new Date(progress.updated) : undefined
+  return { rows, total, updated }
 }
 
 function readResults(data: Results) {
@@ -106,7 +137,7 @@ function readResults(data: Results) {
         }),
       })),
     }))
-    return { id, name: model.name ?? id, pooled, divisibility, panels }
+    return { id, name: model.name ?? id, pooled, divisibility, panels, progress: readProgress(model.progress, families) }
   })
   return { sample: data.sample === true, models, tasks, tiers }
 }

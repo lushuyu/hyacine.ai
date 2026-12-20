@@ -12,7 +12,7 @@ export function HatbPage() {
   const { models, sample, tasks, tiers, placeholder } = useHatb()
   const [selection, setSelection] = useState('')
   const model = models.find(({ id }) => id === selection) ?? models[0]
-  const { panels, pooled, divisibility } = model
+  const { panels, pooled, divisibility, progress } = model
   const families = panels.map(({ name, solo, gains }) => ({ name, solo: solo ?? '—', gains }))
   const columns = placeholder || pooled.some(Boolean)
     ? [...families, { name: zh ? '全部' : 'All', gains: pooled }]
@@ -69,6 +69,8 @@ export function HatbPage() {
           <Forest title={zh ? '按可拆分性分组的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
             columns={divisibility.map(({ key, gains }) => ({ name: labels[key][lang], gains }))} />
         )}
+
+        {progress.rows.length > 0 && <Runs progress={progress} panels={panels} lang={lang} />}
       </div>
     </Shell>
   )
@@ -254,5 +256,57 @@ function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logSca
         <Axis ticks={scale.ticks} />
       </div>
     </figure>
+  )
+}
+
+function stamp(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+type Progress = ReturnType<typeof useHatb>['models'][number]['progress']
+
+// Tasks finished out of planned, per configuration, budget tier and family.
+function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[]; lang: Language }) {
+  const zh = lang === 'zh'
+  const { rows, total, updated } = progress
+  const share = (done: number, planned: number) => (planned ? (100 * done) / planned : 0)
+  return (
+    <section className="index" data-anchor="progress">
+      <div className="hatb-heading">
+        <h2>{zh ? '运行进度' : 'Run progress'}</h2>
+        <span>
+          {zh ? '已完成' : 'Done'} {total.done} / {total.planned}
+          {updated && <> · {zh ? '更新于' : 'Updated'} <time dateTime={updated.toISOString()}>{stamp(updated)}</time></>}
+        </span>
+      </div>
+      <div className="hatb-total" role="progressbar" aria-label={zh ? '总进度' : 'Overall progress'}
+        aria-valuemin={0} aria-valuemax={total.planned} aria-valuenow={total.done}>
+        <i style={{ width: share(total.done, total.planned) + '%' }} />
+      </div>
+      <table className="hatb-progress">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '配置' : 'Configuration'}</th>
+            {panels.map(({ key, name }) => <th scope="col" key={key}><FamilyName name={name} /></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ code, tier, cells }) => (
+            <tr key={code + '@' + tier}>
+              <th scope="row"><span>{code}</span>{labels[code][lang]}<small>{tier}B</small></th>
+              {cells.map((cell, i) => (
+                <td key={panels[i]?.key ?? i}>
+                  <div className="hatb-run" data-complete={cell && cell.done === cell.planned ? '' : undefined}>
+                    <div className="hatb-bar"><i style={{ width: cell ? share(cell.done, cell.planned) + '%' : 0 }} /></div>
+                    <span>{cell ? <>{cell.done}<small> / {cell.planned}</small></> : '—'}</span>
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }

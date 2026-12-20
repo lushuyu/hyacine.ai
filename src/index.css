@@ -674,3 +674,19 @@ footer nav { font-size: 14px; gap: 26px; }
   .hatb table:not(.hatb-cost) .hatb-axis span { width: auto; }
   .hatb table:not(.hatb-cost) .hatb-axis span:nth-child(even) { display: none; }
 }
+
+/* HATB: run progress. Bars, not glass: they are data. */
+.hatb-total { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; margin-bottom: 8px; }
+.hatb-total i, .hatb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--violet); }
+.hatb-progress tbody th small { margin-left: 10px; font: 12px var(--mono); color: var(--violet); white-space: nowrap; }
+.hatb-run { display: grid; grid-template-columns: minmax(0, 1fr) 72px; align-items: center; gap: 14px; padding-block: 6px; }
+.hatb-progress tbody th { padding-block: 9px; }
+.hatb-bar { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.hatb-run[data-complete] .hatb-bar i { background: var(--ink); }
+.hatb-run > span { font-size: 15px; font-weight: 550; white-space: nowrap; }
+.hatb-run > span small { font-size: 12px; font-weight: 400; color: var(--muted); }
+@media (max-width: 720px) {
+  .hatb-progress tbody th { padding-top: 10px; }
+  .hatb-run { grid-template-columns: minmax(0, 1fr) 56px; gap: 10px; padding-block: 8px 10px; }
+  .hatb-run > span { font-size: 14px; text-align: right; }
+}
