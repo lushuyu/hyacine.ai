@@ -493,6 +493,10 @@ footer nav { font-size: 14px; gap: 26px; }
 .hatb .index { margin-top: 64px; scroll-margin-top: 24px; }
 .hatb .sectioned { margin-top: 8px; }
 .hatb .sectioned .section-nav { padding-top: 34px; }
+/* Beside the section names the index columns are narrower: label every other tick. */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  .hatb .sectioned table:not(.hatb-cost) .hatb-axis span:nth-child(even) { visibility: hidden; }
+}
 .hatb-about { scroll-margin-top: 24px; }
 .hatb-heading { justify-content: space-between; margin-bottom: 18px; }
 .hatb-heading h2 { margin: 0; }
@@ -817,6 +821,7 @@ footer nav { font-size: 14px; gap: 26px; }
 }
 @media (max-width: 720px) {
   .research { padding-block: 22px 48px; }
+  .research h1 { font-size: min(11vw, 56px); }
   .research-section + .research-section, .home-section { margin-top: 64px; }
   .section-head { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .section-head > :is(a, button) { justify-self: start; grid-row: 3; }
