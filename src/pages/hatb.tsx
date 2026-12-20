@@ -371,8 +371,8 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
   ]
   const sum = total?.tokens ?? 0
   const head = zh
-    ? ['配置', '尝试', '通过率', 'token', '输出 TPS', '费用', '每次尝试', '每解出一题']
-    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Output TPS', 'Cost', 'Per attempt', 'Per solve']
+    ? ['配置', '尝试', '通过率', 'token', '单路生成 TPS', '费用', '每次尝试', '每解出一题']
+    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Generation TPS per request', 'Cost', 'Per attempt', 'Per solve']
   return (
     <section className="index" id="usage" data-anchor="usage">
       <div className="hatb-heading">
@@ -383,7 +383,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
         <dl className="hatb-figures">
           <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.cost, currency)}<small>{currency}</small></dd></div>
           <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
-          <div><dt>{zh ? '输出 TPS' : 'Output TPS'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
+          <div><dt>{zh ? '单路生成 TPS' : 'Generation TPS per request'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
         </dl>
       )}
       {total && sum > 0 && (
@@ -440,13 +440,13 @@ function About({ lang }: { lang: Language }) {
     ? ['单位：百分点（pp）', '对照：单干', '费用：按公开 API 价格估算', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
     : ['Unit: percentage points (pp)', 'Baseline: Solo', 'Cost: at the public API price', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
   const steps = zh ? [
-    <>所有配置用同一个模型、同一批题，都不设 token 上限：智能体自己交卷，或者撞上题目的时限（Terminal-Bench-Science 8 小时，ScienceAgentBench 2 小时）才结束。8 种配置 × 48 道测试题（每个任务集 24 道）× 每题 2 次，共 768 次尝试。</>,
+    <>所有配置用同一个模型、同一批题，都不设 token 上限：智能体自己交卷，或者撞上时限才结束。请求在上游要排队，所以时限放宽到题目原定的 3 倍：Terminal-Bench-Science 24 小时，ScienceAgentBench 3 小时。8 种配置 × 48 道测试题（每个任务集 24 道）× 每题 2 次，共 768 次尝试。</>,
     <>通过率：每题先对 2 次尝试取平均，再对题取平均。HATI = 团队通过率 − <b>单干</b>通过率，按题配对，单位是百分点；+5 表示每 100 题多解出 5 题。「全部」一列是两个任务集等权平均，不是把题混在一起算。<b>单干多次择优</b>不算 HATI，只是图上的一个对比点。</>,
     <>费用：每次尝试用掉的 token 按模型的公开 API 价格折成美元，输入分命中缓存和未命中，输出单算。每题费用是每次尝试的平均费用；「单干的几倍」是团队的每题费用除以单干的，两者用同一批题。</>,
     <>置信区间：配对 bootstrap 重抽 10,000 次。每个任务集内有放回地重抽题，每题内再重抽尝试，团队和单干用同一组题；取 2.5% 和 97.5% 分位作 95% 区间。p 值是双侧的，由重抽结果落在 0 两侧的比例得出。</>,
     <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值做了 Holm 校正：「全部」一列把 6 种团队形式算作一组 6 个检验，各任务集的列把 6 种形式 × 2 个任务集算作一组 12 个检验。校正后 p &lt; 0.05 画成实心点，否则是空心点。</>,
   ] : [
-    <>Every configuration uses the same model and the same tasks, with no token limit: an attempt ends when the agents hand in, or when it reaches the task's time limit (8 hours for Terminal-Bench-Science, 2 hours for ScienceAgentBench). 8 configurations × 48 test tasks (24 per family) × 2 attempts each make 768 attempts.</>,
+    <>Every configuration uses the same model and the same tasks, with no token limit: an attempt ends when the agents hand in, or when it reaches the time limit. Requests queue at the provider, so the limit is three times the task's own: 24 hours for Terminal-Bench-Science, 3 hours for ScienceAgentBench. 8 configurations × 48 test tasks (24 per family) × 2 attempts each make 768 attempts.</>,
     <>A pass rate averages each task's 2 attempts, then the tasks. HATI = team pass rate − <b>Solo</b> pass rate, paired task by task, in percentage points; +5 means 5 more tasks solved per 100. The All column weights the two families equally; it does not pool their tasks. <b>Solo, best of several</b> gets no HATI; it is one more point on the chart.</>,
     <>Cost: the tokens of each attempt are priced at the model's public API rates, input split into cache hits and misses, output on its own. Cost per task is the mean cost of an attempt; "× Solo cost" divides a team's cost per task by Solo's, on the same tasks.</>,
     <>The interval comes from a paired bootstrap with 10,000 resamples: tasks are drawn with replacement within each family, then attempts within each task, the same tasks for team and Solo; the 2.5th and 97.5th percentiles make the 95% interval. p-values are two-sided, from the share of resamples on either side of 0.</>,
@@ -513,7 +513,9 @@ const clock = (epoch: number) => {
 function LiveView({ live, connected, lang, panels }: { live: Live; connected: boolean; lang: Language; panels: Panel[] }) {
   const zh = lang === 'zh'
   const now = live.now ?? Date.now() / 1000
-  const series = (live.speed?.series ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v) && v >= 0)
+  const speed = live.speed ?? {}
+  const hasTotal = typeof speed.total === 'number' && Number.isFinite(speed.total)
+  const series = ((hasTotal ? speed.total_series : speed.series) ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v) && v >= 0)
   const top = Math.max(1, ...series.map(([, v]) => v))
   const step = 10 ** Math.floor(Math.log10(top))
   const ceiling = Math.ceil(top / step) * step
@@ -523,8 +525,13 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
   const y = (v: number) => 100 - (v / ceiling) * 100
   const path = series.map(([t, v], i) => (i ? 'L' : 'M') + x(t).toFixed(2) + ' ' + y(v).toFixed(2)).join(' ')
   const ticks = [0, 1, 2].map((i) => start + (span * i) / 2)
-  const tps = live.speed?.tps
-  const active = live.speed?.active
+  const tps = speed.tps
+  const shown = hasTotal ? speed.total : tps
+  const perStream = tps === undefined || !Number.isFinite(tps) ? '' : (zh ? `单路 ${Math.round(tps)} tok/s` : `${Math.round(tps)} tok/s per request`)
+  const status = hasTotal
+    ? [speed.generating != null && (zh ? `${speed.generating} 个在生成` : `${speed.generating} generating`),
+       speed.queued != null && (zh ? `${speed.queued} 个在排队` : `${speed.queued} queued`), perStream].filter(Boolean).join(' · ')
+    : speed.active == null ? '' : zh ? `${speed.active} 个请求在途` : `${speed.active} request${speed.active === 1 ? '' : 's'} in flight`
   const familyName = (key?: string) => panels.find((p) => p.key === key)?.name ?? key ?? '—'
   const rows = (live.running ?? []).filter((r) => r && typeof r.config === 'string')
     .sort((a, b) => (a.started ?? 0) - (b.started ?? 0))
@@ -532,11 +539,10 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
     <div className="hatb-live" data-stale={live.stale || !connected ? '' : undefined}>
       <div className="hatb-live-speed">
         <div className="hatb-live-head">
-          <span>{zh ? '输出 TPS' : 'Output TPS'}</span>
-          <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data')
-            : active == null ? '' : zh ? `${active} 个请求正在生成` : `${active} request${active === 1 ? '' : 's'} generating`}</small>
+          <span>{hasTotal ? (zh ? '总输出 TPS' : 'Total output TPS') : (zh ? '单路输出 TPS' : 'Output TPS per request')}</span>
+          <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data') : status}</small>
         </div>
-        <b>{tps === undefined || !Number.isFinite(tps) ? '—' : Math.round(tps).toLocaleString('en-US')}<small>tok/s</small></b>
+        <b>{shown === undefined || !Number.isFinite(shown) ? '—' : Math.round(shown).toLocaleString('en-US')}<small>tok/s</small></b>
         <div className="hatb-live-chart">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line x1="0" x2="100" y1="100" y2="100" stroke="var(--rule)" vectorEffect="non-scaling-stroke" />
