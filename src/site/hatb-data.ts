@@ -298,11 +298,11 @@ function hint(raw: unknown) {
   poll.snapshot = seconds(p?.snapshot, 1, 3600) ?? poll.snapshot
 }
 
-export type Running = { config: string; tier?: number; family?: string; task?: string; started?: number; steps?: number; cost?: number }
+export type Running = { config: string; tier?: number | null; family?: string; task?: string; part?: string; started?: number; steps?: number; cost?: number }
 export type Live = {
   now?: number
   stale?: boolean
-  speed?: { tps?: number; active?: number; series?: [number, number][] }
+  speed?: { tps?: number; active?: number | null; series?: [number, number][] }
   cost?: { usd?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number } }
   running?: Running[]
 }
