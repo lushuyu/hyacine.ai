@@ -532,7 +532,9 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
   const path = series.map(([t, v], i) => (i ? 'L' : 'M') + x(t).toFixed(2) + ' ' + y(v).toFixed(2)).join(' ')
   const ticks = [0, 1, 2].map((i) => start + (span * i) / 2)
   const tps = live.speed?.tps
-  const active = live.speed?.active ?? 0
+  const active = live.speed?.active
+  // Attempts outside the test grid say which preparation step they belong to.
+  const stage: Record<string, string> = zh ? { cal: '校准', calibrate: '校准', dev: '选对照' } : { cal: 'calibration', calibrate: 'calibration', dev: 'baseline' }
   const familyName = (key?: string) => panels.find((p) => p.key === key)?.name ?? key ?? '—'
   const rows = (live.running ?? []).filter((r) => r && typeof r.config === 'string')
     .sort((a, b) => (a.started ?? 0) - (b.started ?? 0))
@@ -542,7 +544,7 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
         <div className="hatb-live-head">
           <span>{zh ? '输出 TPS' : 'Output TPS'}</span>
           <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data')
-            : zh ? `${active} 个请求正在生成` : `${active} request${active === 1 ? '' : 's'} generating`}</small>
+            : active == null ? '' : zh ? `${active} 个请求正在生成` : `${active} request${active === 1 ? '' : 's'} generating`}</small>
         </div>
         <b>{tps === undefined || !Number.isFinite(tps) ? '—' : Math.round(tps).toLocaleString('en-US')}<small>tok/s</small></b>
         <div className="hatb-live-chart">
@@ -572,7 +574,7 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
                 const code = r.config as Config
                 return (
                   <tr key={(r.task ?? '') + r.config + i}>
-                    <th scope="row">{labels[code]?.[lang] ?? r.config}{r.tier !== undefined && <small>{r.tier}B</small>}</th>
+                    <th scope="row">{labels[code]?.[lang] ?? r.config}<small>{r.tier != null ? r.tier + 'B' : stage[r.part ?? ''] ?? ''}</small></th>
                     <td>{familyName(r.family)}</td>
                     <td className="hatb-task">{r.task ?? '—'}</td>
                     <td>{r.started ? duration(now - r.started) : '—'}</td>
