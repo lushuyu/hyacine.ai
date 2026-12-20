@@ -29,7 +29,7 @@ export function HatbPage() {
             {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
           </div>
           <p className="dek">
-            {zh ? '在模型和总词元预算相同的条件下，智能体团队比单个智能体能多解出多少科学任务？'
+            {zh ? '在模型和总 token 预算相同的条件下，智能体团队比单个智能体能多解出多少科学任务？'
               : 'How many more science tasks can a team solve than a single agent with the same model and token budget?'}
           </p>
           <div className="hatb-facts">
@@ -49,8 +49,8 @@ export function HatbPage() {
 
         <section className="index" data-anchor="spend">
           <div className="hatb-heading">
-            <h2>{zh ? '词元消耗与通过率' : 'Spend vs. solved'}</h2>
-            <span>{zh ? '每项任务平均词元数 · 通过率' : 'Mean tokens per task · Pass rate'}</span>
+            <h2>{zh ? 'Token 消耗与通过率' : 'Spend vs. solved'}</h2>
+            <span>{zh ? '每题平均 token · 通过率' : 'Mean tokens per task · Pass rate'}</span>
           </div>
           <div className="hatb-panels">
             {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} />)}
@@ -59,14 +59,14 @@ export function HatbPage() {
 
         <section className="index" data-anchor="cost">
           <div className="hatb-heading">
-            <h2>{zh ? '每解出一题的词元消耗' : 'Tokens per solved task'}</h2>
+            <h2>{zh ? '每解出一题的 token' : 'Tokens per solved task'}</h2>
             <span>{zh ? '预算 1B' : '1B budget'}</span>
           </div>
           <Costs panels={panels} lang={lang} />
         </section>
 
         {(placeholder || divisibility.some(({ gains }) => gains.some(Boolean))) && (
-          <Forest title={zh ? '按任务可拆分性划分的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
+          <Forest title={zh ? '按可拆分性分组的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
             columns={divisibility.map(({ key, gains }) => ({ name: labels[key][lang], gains }))} />
         )}
       </div>
@@ -90,7 +90,12 @@ function Forest({ title, anchor, columns, lang }: {
 }) {
   const values = columns.flatMap(({ gains }) => gains)
   const limit = extent(values)
-  const ticks = values.some(Boolean) ? ['−' + limit, '0', '+' + limit] : ['—', '—', '—']
+  const hasValues = values.some(Boolean)
+  const ticks = [-2, -1, 0, 1, 2].map((i) => {
+    if (!hasValues) return '—'
+    const magnitude = Number((Math.abs(i) * limit / 2).toPrecision(3))
+    return (i < 0 ? '−' : i > 0 ? '+' : '') + magnitude
+  })
   return (
     <section className="index" data-anchor={anchor}>
       <div className="hatb-heading">
@@ -146,11 +151,23 @@ function tokens(value: number) {
 function logScale(values: number[]) {
   const low = values.length ? Math.min(...values) : 1
   const high = values.length ? Math.max(...values) : 1
-  const min = low === high ? low / 2 : low
-  const max = low === high ? high * 2 : high
+  const decade = 10 ** Math.floor(Math.log10(low))
+  const start = [5, 2.5, 2, 1].find((factor) => factor * decade <= low) ?? 1
+  // Prefer doublings for nearby budgets. For wider ranges use whole decades.
+  const wide = high > start * decade * 8
+  const min = wide ? decade : start * decade
+  const ratio = wide ? 10 ** Math.ceil(Math.log10(high / min) / 3) : 2
+  let max = min
+  const ticks = [min]
+  do {
+    max *= ratio
+    ticks.push(max)
+  } while (max < high)
+  const x = (value: number) => 100 * Math.log(value / min) / Math.log(max / min) + '%'
   return {
-    ticks: values.length ? [min, Math.sqrt(min * max), max].map(tokens) : ['—', '—', '—'],
-    x: (value: number) => 100 * Math.log(value / min) / Math.log(max / min) + '%',
+    ticks: ticks.map((n) => values.length ? tokens(n) : '—'),
+    guides: ticks.map(x),
+    x,
   }
 }
 
@@ -181,7 +198,7 @@ function Costs({ panels, lang }: { panels: Panel[]; lang: Language }) {
               <td key={key}>
                 <div className="hatb-cell">
                   <svg aria-hidden="true" className="hatb-mark">
-                    {['0%', '50%', '100%'].map((x) => <line key={x} x1={x} x2={x} y2="100%" stroke="var(--rule)" />)}
+                    {scale.guides.map((x) => <line key={x} x1={x} x2={x} y2="100%" stroke="var(--rule)" />)}
                     {costs[i] && <circle cx={scale.x(costs[i])} cy="50%" r="4" fill="currentColor" />}
                   </svg>
                   <div className="hatb-value">{costs[i] ? tokens(costs[i]) : '—'}</div>

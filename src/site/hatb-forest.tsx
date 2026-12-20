@@ -7,7 +7,11 @@ export function signed(value: number) {
 
 export function extent(values: Gains) {
   const bounds = values.flatMap((v) => v ? [v.hati, ...v.ci95] : [])
-  return Math.max(1, Math.ceil(Math.max(...bounds.map(Math.abs))))
+  // Two equal steps on each side of zero, covering even the outermost CI.
+  const half = Math.max(0.1, ...bounds.map((n) => Math.abs(n) / 2))
+  const unit = 10 ** Math.floor(Math.log10(half))
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((n) => n * unit >= half) ?? 10
+  return 2 * step * unit
 }
 
 export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
@@ -15,7 +19,7 @@ export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
   const significant = value?.p_holm != null && value.p_holm < 0.05
   return (
     <svg className="hatb-mark" aria-hidden="true">
-      <line x1="50%" x2="50%" y2="100%" stroke="#a3a4b5" />
+      <line x1="50%" x2="50%" y2="100%" stroke="#9292a8" strokeWidth="1.2" />
       {value && (
         <g stroke="currentColor" strokeWidth="1.6">
           <line x1={x(value.ci95[0])} x2={x(value.ci95[1])} y1="50%" y2="50%" />
