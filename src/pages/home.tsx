@@ -2,7 +2,7 @@ import pansy from '@/art/pansy.webp'
 import { useLanguage } from '@/lib/language'
 import { Figure } from '@/site/figure'
 import { Arrow, ProjectMark } from '@/site/marks'
-import { Glance } from '@/site/glance'
+import { Overview } from '@/site/overview'
 import { SectionHead } from '@/site/section-nav'
 import { GitHubLink, JumpLink, projects, Shell } from '@/site/shell'
 import { Updates } from '@/site/updates'
@@ -60,10 +60,8 @@ export function HomePage() {
       </section>
 
       <section className="home-section" id="research" aria-labelledby="research-title">
-        <SectionHead id="research" title={zh ? 'Research 一览' : 'Research at a glance'} more={{ href: '/research/', label: zh ? '进入 Research' : 'Open Research' }}>
-          {zh ? '我们亲手评测过的模型：通过率、每次尝试的费用和用时。' : 'The models we have tested ourselves: pass rate, cost and time per attempt.'}
-        </SectionHead>
-        <Glance lang={lang} />
+        <SectionHead id="research" title={zh ? 'Research 一览' : 'Research at a glance'} more={{ href: '/research/', label: zh ? '进入 Research' : 'Open Research' }} />
+        <Overview lang={lang} />
       </section>
 
       <section className="home-section" id="latest" aria-labelledby="latest-title">

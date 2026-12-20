@@ -1,7 +1,6 @@
 import { useLanguage, type Language } from '@/lib/language'
 import { ArticleList } from '@/site/article-list'
 import { articles } from '@/site/articles'
-import { benches, harness, useBenchResults } from '@/site/bench-data'
 import { Glance } from '@/site/glance'
 import { HatbPreview } from '@/site/hatb-forest'
 import { Arrow } from '@/site/marks'
@@ -10,57 +9,10 @@ import { Shell } from '@/site/shell'
 import { Updates } from '@/site/updates'
 
 const sections = [
-  { id: 'glance', zh: '一览', en: 'At a glance' },
   { id: 'teams', zh: '智能体团队', en: 'Agent teams' },
   { id: 'benchmarks', zh: '模型评测', en: 'Benchmarks' },
   { id: 'analysis', zh: '分析', en: 'Analysis' },
 ]
-
-// Every measured model in one table, each row leading to its live page.
-function Leaderboard({ lang }: { lang: Language }) {
-  const zh = lang === 'zh'
-  const results = useBenchResults()
-  return (
-    <table className="leaderboard">
-      <thead>
-        <tr>
-          <th scope="col">{zh ? '模型' : 'Model'}</th>
-          {benches.map(({ key, name }) => <th scope="col" key={key} lang="en">{name}</th>)}
-          <th scope="col">{zh ? '进度' : 'Progress'}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {(results ?? []).map(({ study, effort, runs }) => {
-          const done = benches.reduce((sum, { key }) => sum + (runs[key]?.done ?? 0), 0)
-          const total = benches.reduce((sum, { key }) => sum + (runs[key]?.total ?? 0), 0)
-          const running = benches.some(({ key }) => runs[key]?.running)
-          return (
-            <tr key={study.href}>
-              <th scope="row">
-                <a href={study.href}><span lang="en">{study.name}</span><Arrow direction="right" /></a>
-                <small lang="en">{harness.name}{effort && ' · ' + effort}</small>
-              </th>
-              {benches.map(({ key, name }) => {
-                const run = runs[key]
-                return (
-                  <td key={key} data-label={name}>
-                    {run?.rate === undefined ? '—' : <>{run.rate.toFixed(1)}<span>%</span></>}
-                    <small>{run?.ci !== undefined && run.rate !== undefined ? '± ' + run.ci.toFixed(1) : ''}</small>
-                  </td>
-                )
-              })}
-              <td data-label={zh ? '进度' : 'Progress'}>
-                {total ? <>{done}<span> / {total}</span></> : '—'}
-                <small>{total ? (running ? (zh ? '进行中' : 'Running') : (zh ? '已完成' : 'Done')) : ''}</small>
-              </td>
-            </tr>
-          )
-        })}
-        {!results && <tr><td colSpan={benches.length + 2} className="leaderboard-wait">{zh ? '读取中…' : 'Loading…'}</td></tr>}
-      </tbody>
-    </table>
-  )
-}
 
 export function ResearchPage() {
   const [lang, setLang] = useLanguage()
@@ -88,19 +40,8 @@ export function ResearchPage() {
       <div className="sectioned">
         <SectionNav sections={sections} current={current} lang={lang} />
         <div>
-          <section id="glance" className="research-section" data-anchor="glance" aria-labelledby="glance-title">
-            <SectionHead id="glance" title={title('glance')} more={{ href: '#benchmarks', label: zh ? '全部模型' : 'All models' }}>
-              {zh ? '我们亲手评测过的模型，在同一个评测集上的通过率、费用和用时。'
-                : 'The models we have tested ourselves: pass rate, cost and time on one benchmark at a time.'}
-            </SectionHead>
-            <Glance lang={lang} />
-          </section>
-
           <section id="teams" className="research-section" data-anchor="teams" aria-labelledby="teams-title">
-            <SectionHead id="teams" title={title('teams')} more={{ href: '/research/hatb/', label: zh ? '查看 HATB' : 'Open HATB' }}>
-              {zh ? '智能体团队能把模型的能力上限推高多少，要多花多少钱。'
-                : 'How far a team of agents can push a model past what it does alone, and what that costs.'}
-            </SectionHead>
+            <SectionHead id="teams" title={title('teams')} more={{ href: '/research/hatb/', label: zh ? '查看 HATB' : 'Open HATB' }} />
             <a className="panel hatb-card" href="/research/hatb/">
               <div className="hatb-card-text">
                 <h3 lang="en">Hyacine Agent Team Benchmark</h3>
@@ -112,17 +53,12 @@ export function ResearchPage() {
           </section>
 
           <section id="benchmarks" className="research-section" data-anchor="benchmarks" aria-labelledby="benchmarks-title">
-            <SectionHead id="benchmarks" title={title('benchmarks')}>
-              {zh ? <>用 <span lang="en">{harness.name}</span> 跑 MaxxBench 和 DeepSWE v1.1，每题 2 次，区间是 95% 置信区间。点开模型可以看实时进度和每道题的结果。</>
-                : <>Each model runs MaxxBench and DeepSWE v1.1 under {harness.name}, 2 attempts per task; intervals are 95%. Each model's page shows live progress and every task's result.</>}
-            </SectionHead>
-            <div className="panel"><Leaderboard lang={lang} /></div>
+            <SectionHead id="benchmarks" title={title('benchmarks')} />
+            <Glance lang={lang} />
           </section>
 
           <section id="analysis" className="research-section" data-anchor="analysis" aria-labelledby="analysis-title">
-            <SectionHead id="analysis" title={title('analysis')}>
-              {zh ? '从公开数据推算推理的成本、定价与算力。' : 'The cost, pricing and compute of inference, worked out from public data.'}
-            </SectionHead>
+            <SectionHead id="analysis" title={title('analysis')} />
             <ArticleList items={articles} lang={lang} />
           </section>
         </div>

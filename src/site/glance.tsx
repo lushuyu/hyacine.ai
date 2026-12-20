@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import type { Language } from '@/lib/language'
-import { benches, harness, useBenchResults, type BenchKey, type Result, type Run } from './bench-data'
+import { benches, useBenchResults, type BenchKey, type Result, type Run } from './bench-data'
 
 type Metric = {
   key: string
@@ -93,7 +93,6 @@ export function Glance({ lang }: { lang: Language }) {
       <div className="glance-controls">
         <GlassTabs aria-label={zh ? '评测集' : 'Benchmark'} value={bench} onValueChange={setBench}
           options={benches.map(({ key, name }) => ({ label: <span lang="en">{name}</span>, value: key }))} />
-        <span>{zh ? '智能体框架' : 'Agent harness'} · <span lang="en">{harness.name}</span></span>
       </div>
       <div className="glance-panels">
         {metrics.map((metric) => <Panel key={metric.key} metric={metric} bench={bench} results={results} lang={lang} />)}
