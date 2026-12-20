@@ -7,14 +7,12 @@ type Metric = {
   key: string
   title: Record<Language, string>
   note: Record<Language, string>
-  // Higher is better for a pass rate; lower for cost and time.
+  // Higher is better for a pass rate; lower for cost.
   higher: boolean
   value: (run: Run) => number | undefined
   format: (value: number) => string
   detail?: (run: Run) => string | undefined
 }
-
-const minutes = (seconds: number) => Math.round(seconds / 60) + ' min'
 
 const metrics: Metric[] = [
   {
@@ -33,14 +31,6 @@ const metrics: Metric[] = [
     higher: false,
     value: (run) => run.perAttempt,
     format: (value) => '$' + value.toFixed(value < 1 ? 3 : 2),
-  },
-  {
-    key: 'time',
-    title: { zh: '每次尝试的用时', en: 'Time per attempt' },
-    note: { zh: '中位数 · 越低越好', en: 'Median · Lower is better' },
-    higher: false,
-    value: (run) => run.seconds,
-    format: minutes,
   },
 ]
 
@@ -83,7 +73,7 @@ function Panel({ metric, bench, results, lang }: { metric: Metric; bench: BenchK
   )
 }
 
-// The measured models at a glance: pass rate, cost and time on one benchmark at a time.
+// The measured models at a glance: pass rate and cost on one benchmark at a time.
 export function Glance({ lang }: { lang: Language }) {
   const zh = lang === 'zh'
   const results = useBenchResults()
