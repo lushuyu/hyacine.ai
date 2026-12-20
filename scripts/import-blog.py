@@ -306,6 +306,8 @@ def main() -> int:
     articles = []
     for post_id, meta in POSTS.items():
         slug = meta["slug"]
+        if slug == "hatb":
+            raise ValueError("Reserved research page: hatb")
         print(f"{post_id} -> {slug}")
         post = json.loads(get(f"{API}/posts/{post_id}?_fields=date,modified,link,title,content,featured_media"))
         title = html.unescape(post["title"]["rendered"])

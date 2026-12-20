@@ -1,0 +1,8 @@
+{
+  "families": { "tbsci": "Terminal-Bench-Science 0.1", "sab": "ScienceAgentBench" },
+  "tiers": [0.5, 1, 2],
+  "n_tasks": { "tbsci": 24, "sab": 24 },
+  "models": {
+    "deepseek-v4.1-flash-1214": { "name": "DeepSeek-V4.1-Flash-1214" }
+  }
+}

@@ -1,6 +1,7 @@
 import { useLanguage } from '@/lib/language'
 import { ArticleList } from '@/site/article-list'
 import { articles } from '@/site/articles'
+import { HatbPreview } from '@/site/hatb-forest'
 import { Arrow, ProjectMark } from '@/site/marks'
 import { Scores, type ScoreSheet } from '@/site/scores'
 import { Shell } from '@/site/shell'
@@ -46,7 +47,7 @@ export function ResearchPage() {
 
   return (
     <Shell lang={lang} setLang={setLang} current="bench">
-      <section className="intro research">
+      <section className="intro research" data-anchor="intro">
         <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>
         <h1 lang="en">Hyacine Research</h1>
         <p className="summary">
@@ -55,8 +56,21 @@ export function ResearchPage() {
         </p>
       </section>
 
+      <section className="index hatb-index" data-anchor="teams" aria-labelledby="teams-title">
+        <h2 id="teams-title">{zh ? '团队' : 'Agent teams'}<sup aria-hidden="true">01</sup></h2>
+        <ul>
+          <li>
+            <a className="project" href="/research/hatb/">
+              <ProjectMark project="bench" />
+              <HatbPreview />
+              <Arrow direction="right" />
+            </a>
+          </li>
+        </ul>
+      </section>
+
       {/* Benchmarks and analysis carry equal weight: side by side, one column each. */}
-      <div className="research-columns">
+      <div className="research-columns" data-anchor="studies">
       <section className="index" aria-labelledby="benchmarks-title">
         <h2 id="benchmarks-title">{zh ? '评测' : 'Benchmarks'}<sup aria-hidden="true">{String(studies.length).padStart(2, '0')}</sup></h2>
         <ul>

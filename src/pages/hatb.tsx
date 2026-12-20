@@ -1,0 +1,409 @@
+import { useState } from 'react'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { useLanguage, type Language } from '@/lib/language'
+import { configs, labels, teams, useHatb, type Config, type Gains, type Panel } from '@/site/hatb-data'
+import { extent, signed, Whisker } from '@/site/hatb-forest'
+import { Arrow } from '@/site/marks'
+import { Shell } from '@/site/shell'
+
+export function HatbPage() {
+  const [lang, setLang] = useLanguage()
+  const zh = lang === 'zh'
+  const { models, sample, tasks, tiers, placeholder } = useHatb()
+  const [selection, setSelection] = useState('')
+  const model = models.find(({ id }) => id === selection) ?? models[0]
+  const { panels, pooled, divisibility, progress, usage } = model
+  const families = panels.map(({ name, solo, gains }) => ({ name, solo: solo ?? '—', gains }))
+  const columns = placeholder || pooled.some(Boolean)
+    ? [...families, { name: zh ? '全部' : 'All', gains: pooled }]
+    : families
+  const spend = logScale(panels.flatMap((panel) => panel.lines.flatMap((line) => line.points.map((p) => p.spend))))
+
+  return (
+    <Shell lang={lang} setLang={setLang} current="bench">
+      <div className="hatb" data-placeholder={placeholder || undefined}>
+        <header data-anchor="overview">
+          <a href="/research/" className="return"><Arrow direction="left" />Hyacine Research</a>
+          <div className="hatb-title">
+            <h1 lang="en">Hyacine Agent Team Benchmark</h1>
+            {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
+          </div>
+          <p className="dek">
+            {zh ? '在模型和总 token 预算相同的条件下，智能体团队比单个智能体能多解出多少科学任务？'
+              : 'How many more science tasks can a team solve than a single agent with the same model and token budget?'}
+          </p>
+          <div className="hatb-facts">
+            <span>{model.name}</span>
+            <span>{tasks ?? '—'} {zh ? '项任务' : 'tasks'}</span>
+            <span>{tiers.length || '—'} {zh ? '档预算' : 'budget tiers'}</span>
+          </div>
+          {models.length > 1 && (
+            <div className="hatb-models">
+              <GlassTabs aria-label={zh ? '模型' : 'Model'} value={model.id} onValueChange={setSelection}
+                options={models.map(({ name, id }) => ({ label: name, value: id }))} />
+            </div>
+          )}
+        </header>
+
+        <Forest title={zh ? '各任务集的 HATI' : 'HATI by task family'} anchor="families" columns={columns} lang={lang} />
+
+        <section className="index" data-anchor="spend">
+          <div className="hatb-heading">
+            <h2>{zh ? 'Token 消耗与通过率' : 'Spend vs. solved'}</h2>
+            <span>{zh ? '每题平均 token · 通过率' : 'Mean tokens per task · Pass rate'}</span>
+          </div>
+          <div className="hatb-panels">
+            {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} />)}
+          </div>
+        </section>
+
+        <section className="index" data-anchor="cost">
+          <div className="hatb-heading">
+            <h2>{zh ? '每解出一题的 token' : 'Tokens per solved task'}</h2>
+            <span>{zh ? '预算 1B' : '1B budget'}</span>
+          </div>
+          <Costs panels={panels} lang={lang} />
+        </section>
+
+        {(placeholder || divisibility.some(({ gains }) => gains.some(Boolean))) && (
+          <Forest title={zh ? '按可拆分性分组的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
+            columns={divisibility.map(({ key, gains }) => ({ name: labels[key][lang], gains }))} />
+        )}
+
+        {progress.rows.length > 0 && <Runs progress={progress} panels={panels} lang={lang} />}
+
+        {(usage.total || usage.rows.length > 0) && <UsageSection usage={usage} lang={lang} />}
+      </div>
+    </Shell>
+  )
+}
+
+// Let long CamelCase family names wrap between words in narrow columns.
+function FamilyName({ name }: { name: string }) {
+  return <>{name.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) => (
+    <span key={i}>{i > 0 && <wbr />}{part}</span>
+  ))}</>
+}
+
+function RowLabel({ code, lang }: { code: Config; lang: Language }) {
+  return <th scope="row"><span>{code}</span>{labels[code][lang]}</th>
+}
+
+function Forest({ title, anchor, columns, lang }: {
+  title: string; anchor: string; columns: { name: string; solo?: string; gains: Gains }[]; lang: Language
+}) {
+  const values = columns.flatMap(({ gains }) => gains)
+  const limit = extent(values)
+  const hasValues = values.some(Boolean)
+  const ticks = [-2, -1, 0, 1, 2].map((i) => {
+    if (!hasValues) return '—'
+    const magnitude = Number((Math.abs(i) * limit / 2).toPrecision(3))
+    return (i < 0 ? '−' : i > 0 ? '+' : '') + magnitude
+  })
+  return (
+    <section className="index" data-anchor={anchor}>
+      <div className="hatb-heading">
+        <h2>{title}</h2>
+        <span>HATI (pp) · 95% CI {values.some((v) => v?.p_holm != null) && <b>● Holm p &lt; 0.05</b>}</span>
+      </div>
+      <table aria-label={title}>
+        <thead>
+          <tr>
+            <th scope="col">{lang === 'zh' ? '团队形式' : 'Team shape'}</th>
+            {columns.map(({ name, solo }) => (
+              <th scope="col" key={name}>
+                <FamilyName name={name} />{solo && <small>{solo}</small>}
+                <div className="hatb-cell">
+                  <Axis ticks={ticks} />
+                </div>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((code, i) => (
+            <tr key={code}>
+              <RowLabel code={code} lang={lang} />
+              {columns.map(({ name, gains }) => {
+                const value = gains[i]
+                return (
+                  <td key={name}>
+                    <div className="hatb-cell">
+                      <Whisker value={value} limit={limit} />
+                      <div className="hatb-value">
+                        {value ? signed(value.hati) : '—'}
+                        <small>{value ? '[' + value.ci95.map(signed).join(', ') + ']' : '—'}</small>
+                      </div>
+                    </div>
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+function tokens(value: number) {
+  const power = Math.max(0, Math.min(3, Math.floor(Math.log10(value) / 3)))
+  return Number((value / 1000 ** power).toPrecision(3)) + ['', 'K', 'M', 'B'][power]
+}
+
+// Use a common log domain for the families, even when their observed spends differ.
+function logScale(values: number[]) {
+  const low = values.length ? Math.min(...values) : 1
+  const high = values.length ? Math.max(...values) : 1
+  const decade = 10 ** Math.floor(Math.log10(low))
+  const start = [5, 2.5, 2, 1].find((factor) => factor * decade <= low) ?? 1
+  // Prefer doublings for nearby budgets. For wider ranges use whole decades.
+  const wide = high > start * decade * 8
+  const min = wide ? decade : start * decade
+  const ratio = wide ? 10 ** Math.ceil(Math.log10(high / min) / 3) : 2
+  let max = min
+  const ticks = [min]
+  do {
+    max *= ratio
+    ticks.push(max)
+  } while (max < high)
+  const x = (value: number) => 100 * Math.log(value / min) / Math.log(max / min) + '%'
+  return {
+    ticks: ticks.map((n) => values.length ? tokens(n) : '—'),
+    guides: ticks.map(x),
+    x,
+  }
+}
+
+function Axis({ ticks }: { ticks: string[] }) {
+  return <div className="hatb-axis">{ticks.map((label, i) => <span key={i}>{label}</span>)}</div>
+}
+
+function Costs({ panels, lang }: { panels: Panel[]; lang: Language }) {
+  const scale = logScale(panels.flatMap(({ costs }) => costs.filter((cost) => cost !== undefined)))
+  return (
+    <table className="hatb-cost">
+      <thead>
+        <tr>
+          <th scope="col">{lang === 'zh' ? '配置' : 'Configuration'}</th>
+          {panels.map(({ name, key }) => (
+            <th scope="col" key={key}>
+              <FamilyName name={name} />
+              <div className="hatb-cell"><Axis ticks={scale.ticks} /></div>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {configs.map((code, i) => (
+          <tr key={code}>
+            <RowLabel code={code} lang={lang} />
+            {panels.map(({ key, costs }) => (
+              <td key={key}>
+                <div className="hatb-cell">
+                  <svg aria-hidden="true" className="hatb-mark">
+                    {scale.guides.map((x) => <line key={x} x1={x} x2={x} y2="100%" stroke="var(--rule)" />)}
+                    {costs[i] && <circle cx={scale.x(costs[i])} cy="50%" r="4" fill="currentColor" />}
+                  </svg>
+                  <div className="hatb-value">{costs[i] ? tokens(costs[i]) : '—'}</div>
+                </div>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logScale> }) {
+  const ends = panel.lines.map((line) => line.points.at(-1))
+  const [solo, team] = ends
+  // Separate the two labels if the pass rates finish within one text line.
+  const offsets = solo && team && Math.abs(solo.rate - team.rate) < 0.09
+    ? (solo.rate <= team.rate ? [10, -10] : [-10, 10]) : [0, 0]
+  const y = (rate: number) => (1 - rate) * 200
+  return (
+    <figure>
+      <figcaption>{panel.name}</figcaption>
+      <div className="hatb-line">
+        <svg height="200" width="100%" role="img" aria-label={panel.name}>
+          <desc>{panel.lines.map(({ code, points }) => code + ' ' + points.map(({ spend, rate }) =>
+            tokens(spend) + ' / ' + (rate * 100).toFixed(1) + '%').join(', ')).join(' · ')}</desc>
+          {[0, 25, 50, 75, 100].map((pct) => (
+            <g key={pct} transform={`translate(0 ${y(pct / 100)})`}>
+              <line x2="100%" stroke="var(--rule)" />
+              <text x="-10" y="4" textAnchor="end" fill="var(--muted)">{pct}%</text>
+            </g>
+          ))}
+          {panel.lines.map(({ code, points }, i) => {
+            const end = ends[i]
+            return (
+              <g key={code} color={i ? 'var(--violet)' : 'var(--ink)'}>
+                {points.map(({ spend, rate, tier }, j) => (
+                  <g key={tier}>
+                    {j > 0 && <line x1={scale.x(points[j - 1].spend)} y1={y(points[j - 1].rate)}
+                      x2={scale.x(spend)} y2={y(rate)} stroke="currentColor" strokeWidth="2" />}
+                    <circle cx={scale.x(spend)} cy={y(rate)} r="4" fill="currentColor">
+                      <title>{code} · {tier}B · {tokens(spend)} · {(rate * 100).toFixed(1)}%</title>
+                    </circle>
+                  </g>
+                ))}
+                {end && <text x={scale.x(end.spend)} dx="10" y={y(end.rate) + offsets[i] + 4} fill="currentColor" fontWeight="600">{code}</text>}
+              </g>
+            )
+          })}
+          {!solo && !team && <text x="50%" y="100" fill="var(--muted)">—</text>}
+        </svg>
+        <Axis ticks={scale.ticks} />
+      </div>
+    </figure>
+  )
+}
+
+function stamp(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+type Progress = ReturnType<typeof useHatb>['models'][number]['progress']
+
+// Tasks finished out of planned, per configuration, budget tier and family.
+function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[]; lang: Language }) {
+  const zh = lang === 'zh'
+  const { rows, total, updated } = progress
+  const share = (done: number, planned: number) => (planned ? (100 * done) / planned : 0)
+  return (
+    <section className="index" data-anchor="progress">
+      <div className="hatb-heading">
+        <h2>{zh ? '运行进度' : 'Run progress'}</h2>
+        <span>
+          {zh ? '已完成' : 'Done'} {total.done} / {total.planned}
+          {updated && <> · {zh ? '更新于' : 'Updated'} <time dateTime={updated.toISOString()}>{stamp(updated)}</time></>}
+        </span>
+      </div>
+      <div className="hatb-total" role="progressbar" aria-label={zh ? '总进度' : 'Overall progress'}
+        aria-valuemin={0} aria-valuemax={total.planned} aria-valuenow={total.done}>
+        <i style={{ width: share(total.done, total.planned) + '%' }} />
+      </div>
+      <table className="hatb-progress">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '配置' : 'Configuration'}</th>
+            {panels.map(({ key, name }) => <th scope="col" key={key}><FamilyName name={name} /></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ code, tier, cells }) => (
+            <tr key={code + '@' + tier}>
+              <th scope="row"><span>{code}</span>{labels[code][lang]}<small>{tier}B</small></th>
+              {cells.map((cell, i) => (
+                <td key={panels[i]?.key ?? i}>
+                  <div className="hatb-run" data-complete={cell && cell.done === cell.planned ? '' : undefined}>
+                    <div className="hatb-bar"><i style={{ width: cell ? share(cell.done, cell.planned) + '%' : 0 }} /></div>
+                    <span>{cell ? <>{cell.done}<small> / {cell.planned}</small></> : '—'}</span>
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+type Usage = ReturnType<typeof useHatb>['models'][number]['usage']
+
+function money(value: number | undefined, currency = 'USD') {
+  if (value === undefined) return '—'
+  const sign = currency === 'USD' ? '$' : currency === 'CNY' ? '¥' : ''
+  const digits = value < 1 ? 3 : 2
+  return sign + value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + (sign ? '' : ' ' + currency)
+}
+
+function duration(seconds?: number) {
+  if (seconds === undefined) return '—'
+  const s = Math.round(seconds)
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
+  return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(r).padStart(2, '0')}s`
+}
+
+const percent = (value?: number) => (value === undefined ? '—' : (value * 100).toFixed(1) + '%')
+const short = (value?: number) => (value === undefined ? '—' : tokens(value))
+
+// Tokens, speed and cost, as the benchmark pages show them: the totals, how the
+// tokens split, the price they are counted at, then one row per configuration.
+function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
+  const zh = lang === 'zh'
+  const { total, rows, price } = usage
+  const currency = price?.currency ?? 'USD'
+  const parts = [
+    { key: 'output', label: zh ? '输出' : 'Output' },
+    { key: 'miss', label: zh ? '输入（未命中缓存）' : 'Input, cache miss' },
+    { key: 'hit', label: zh ? '输入（命中缓存）' : 'Input, cache hit' },
+  ]
+  const sum = total?.tokens ?? 0
+  const head = zh
+    ? ['配置', '尝试', 'token', '缓存命中', '输出 TPS', '中位用时', '费用', '每次尝试']
+    : ['Configuration', 'Attempts', 'Tokens', 'Cache hits', 'Output TPS', 'Median time', 'Cost', 'Per attempt']
+  return (
+    <section className="index" data-anchor="usage">
+      <div className="hatb-heading">
+        <h2>{zh ? '用量与费用' : 'Usage and cost'}</h2>
+        <span>{zh ? 'API 费用估算' : 'Estimated API cost'}</span>
+      </div>
+      {total && (
+        <dl className="hatb-figures">
+          <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.cost, currency)}<small>{currency}</small></dd></div>
+          <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
+          <div><dt>{zh ? '输出 TPS' : 'Output TPS'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
+          <div><dt>{zh ? '每次尝试中位用时' : 'Median time per attempt'}</dt><dd>{duration(total.seconds)}</dd></div>
+        </dl>
+      )}
+      {total && sum > 0 && (
+        <div className="hatb-split">
+          <div className="hatb-split-bar" aria-hidden="true">
+            {total.split.map((n, i) => <i key={parts[i].key} data-part={parts[i].key} style={{ width: (100 * (n ?? 0)) / sum + '%' }} />)}
+          </div>
+          <ul>
+            {total.split.map((n, i) => (
+              <li key={parts[i].key} data-part={parts[i].key}>
+                <span>{parts[i].label}</span>
+                <b>{n === undefined ? '—' : n.toLocaleString('en-US')}</b>
+                <small>{n === undefined ? '' : Math.round((100 * n) / sum) + '%'}</small>
+              </li>
+            ))}
+            <li><span>{zh ? '输入缓存命中率' : 'Input cache hit rate'}</span><b>{percent(total.hit)}</b></li>
+          </ul>
+        </div>
+      )}
+      {price && (
+        <p className="hatb-price">
+          {price.label && <>{price.label[lang] ?? price.label.en ?? price.label.zh} · </>}
+          {zh ? '每百万 token' : 'Per million tokens'} · {zh ? '缓存命中' : 'cache hit'} {money(price.rates[0], currency)}，{zh ? '未命中' : 'cache miss'} {money(price.rates[1], currency)}，{zh ? '输出' : 'output'} {money(price.rates[2], currency)}
+          {price.url && <> · <a href={price.url} target="_blank" rel="noopener noreferrer">{zh ? '价格页' : 'Pricing'} ↗</a></>}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <table className="hatb-usage">
+          <thead><tr>{head.map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.code + '@' + row.tier}>
+                <th scope="row"><span>{row.code}</span>{labels[row.code][lang]}<small>{row.tier}B</small></th>
+                <td data-label={head[1]}>{row.attempts ?? '—'}</td>
+                <td data-label={head[2]}>{short(row.tokens)}</td>
+                <td data-label={head[3]}>{percent(row.hit)}</td>
+                <td data-label={head[4]}>{row.tps === undefined ? '—' : Math.round(row.tps)}</td>
+                <td data-label={head[5]}>{duration(row.seconds)}</td>
+                <td data-label={head[6]}>{money(row.cost, currency)}</td>
+                <td data-label={head[7]}>{money(row.perAttempt, currency)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
