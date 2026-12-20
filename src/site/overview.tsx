@@ -41,27 +41,25 @@ function Benchmarks({ lang }: { lang: Language }) {
     <Card title={zh ? '模型评测' : 'Benchmarks'} href="/research/#benchmarks"
       note={zh ? '通过率 · 每题 2 次尝试 · 越高越好' : 'Pass rate · 2 attempts per task · Higher is better'}
       foot={<>{zh ? `${results?.length ?? '—'} 个模型` : `${results?.length ?? '—'} models`}<span>{zh ? '全部结果' : 'All results'}</span></>}>
-      <table className="overview-scores">
-        <thead>
-          <tr><td />{benches.map(({ key, name }) => <th key={key} scope="col" lang="en">{name}</th>)}</tr>
-        </thead>
-        <tbody>
-          {(results ?? []).map(({ study, runs }) => (
-            <tr key={study.href}>
-              <th scope="row"><a href={study.href} lang="en">{study.name}</a></th>
-              {benches.map(({ key }) => {
+      <ol className="overview-models">
+        {(results ?? []).map(({ study, runs }) => (
+          <li key={study.href}>
+            <a href={study.href} lang="en">{study.name}</a>
+            <div>
+              {benches.map(({ key, name }) => {
                 const run = runs[key]
                 return (
-                  <td key={key}>
-                    {run?.rate === undefined ? '—' : <>{run.rate.toFixed(1)}<span>%</span></>}
+                  <p key={key}>
+                    <small lang="en">{name}</small>
+                    <strong>{run?.rate === undefined ? '—' : <>{run.rate.toFixed(1)}<span>%</span></>}</strong>
                     <i className="overview-bar" data-running={run?.running || undefined}><b style={{ width: (run?.rate ?? 0) + '%' }} /></i>
-                  </td>
+                  </p>
                 )
               })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </div>
+          </li>
+        ))}
+      </ol>
     </Card>
   )
 }
