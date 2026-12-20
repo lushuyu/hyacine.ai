@@ -62,7 +62,7 @@ export function ResearchPage() {
           <li>
             <a className="project" href="/research/hatb/">
               <ProjectMark project="bench" />
-              <HatbPreview />
+              <HatbPreview lang={lang} />
               <Arrow direction="right" />
             </a>
           </li>

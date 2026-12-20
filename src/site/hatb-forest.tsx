@@ -1,4 +1,5 @@
-import { teams, useHatb, type Estimate, type Gains } from './hatb-data'
+import { brief, labels, teams, useHatb, type Estimate, type Gains } from './hatb-data'
+import type { Language } from '@/lib/language'
 
 export function signed(value: number) {
   const magnitude = Math.abs(value).toFixed(1)
@@ -33,7 +34,7 @@ export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
   )
 }
 
-export function HatbPreview() {
+export function HatbPreview({ lang }: { lang: Language }) {
   const { sample, models } = useHatb()
   const { pooled } = models[0]
   const limit = extent(pooled)
@@ -47,7 +48,7 @@ export function HatbPreview() {
         <span>HATI (pp)</span>
         {teams.map((team, i) => (
           <div key={team}>
-            <span>{team}</span>
+            <span>{(brief[team] ?? labels[team])[lang]}</span>
             <Whisker value={pooled[i]} limit={limit} />
             <span>{pooled[i] ? signed(pooled[i].hati) : '—'}</span>
           </div>

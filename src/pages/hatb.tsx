@@ -13,7 +13,9 @@ export function HatbPage() {
   const [selection, setSelection] = useState('')
   const model = models.find(({ id }) => id === selection) ?? models[0]
   const { panels, pooled, divisibility, progress, usage } = model
-  const families = panels.map(({ name, solo, gains }) => ({ name, solo: solo ?? '—', gains }))
+  // The solo setup each family's gains are measured against, by name.
+  const baseline = (solo?: string) => solo && solo in labels ? (zh ? '对照：' : 'vs. ') + labels[solo as Config][lang] : '—'
+  const families = panels.map(({ name, solo, gains }) => ({ name, solo: baseline(solo), gains }))
   const columns = placeholder || pooled.some(Boolean)
     ? [...families, { name: zh ? '全部' : 'All', gains: pooled }]
     : families
@@ -53,8 +55,15 @@ export function HatbPage() {
             <span>{zh ? '每题平均 token · 通过率' : 'Mean tokens per task · Pass rate'}</span>
           </div>
           <div className="hatb-panels">
-            {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} />)}
+            {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} lang={lang} />)}
           </div>
+          {panels[0] && (
+            <ul className="hatb-legend">
+              {panels[0].lines.map(({ code }, i) => (
+                <li key={code} style={{ color: i ? 'var(--violet)' : 'var(--ink)' }}><i />{labels[code][lang]}</li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="index" data-anchor="cost">
@@ -86,7 +95,7 @@ function FamilyName({ name }: { name: string }) {
 }
 
 function RowLabel({ code, lang }: { code: Config; lang: Language }) {
-  return <th scope="row"><span>{code}</span>{labels[code][lang]}</th>
+  return <th scope="row">{labels[code][lang]}</th>
 }
 
 function Forest({ title, anchor, columns, lang }: {
@@ -216,19 +225,15 @@ function Costs({ panels, lang }: { panels: Panel[]; lang: Language }) {
   )
 }
 
-function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logScale> }) {
-  const ends = panel.lines.map((line) => line.points.at(-1))
-  const [solo, team] = ends
-  // Separate the two labels if the pass rates finish within one text line.
-  const offsets = solo && team && Math.abs(solo.rate - team.rate) < 0.09
-    ? (solo.rate <= team.rate ? [10, -10] : [-10, 10]) : [0, 0]
+function Spend({ panel, scale, lang }: { panel: Panel; scale: ReturnType<typeof logScale>; lang: Language }) {
+  const [solo, team] = panel.lines.map((line) => line.points.at(-1))
   const y = (rate: number) => (1 - rate) * 200
   return (
     <figure>
       <figcaption>{panel.name}</figcaption>
       <div className="hatb-line">
         <svg height="200" width="100%" role="img" aria-label={panel.name}>
-          <desc>{panel.lines.map(({ code, points }) => code + ' ' + points.map(({ spend, rate }) =>
+          <desc>{panel.lines.map(({ code, points }) => labels[code][lang] + ' ' + points.map(({ spend, rate }) =>
             tokens(spend) + ' / ' + (rate * 100).toFixed(1) + '%').join(', ')).join(' · ')}</desc>
           {[0, 25, 50, 75, 100].map((pct) => (
             <g key={pct} transform={`translate(0 ${y(pct / 100)})`}>
@@ -237,7 +242,6 @@ function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logSca
             </g>
           ))}
           {panel.lines.map(({ code, points }, i) => {
-            const end = ends[i]
             return (
               <g key={code} color={i ? 'var(--violet)' : 'var(--ink)'}>
                 {points.map(({ spend, rate, tier }, j) => (
@@ -245,11 +249,10 @@ function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logSca
                     {j > 0 && <line x1={scale.x(points[j - 1].spend)} y1={y(points[j - 1].rate)}
                       x2={scale.x(spend)} y2={y(rate)} stroke="currentColor" strokeWidth="2" />}
                     <circle cx={scale.x(spend)} cy={y(rate)} r="4" fill="currentColor">
-                      <title>{code} · {tier}B · {tokens(spend)} · {(rate * 100).toFixed(1)}%</title>
+                      <title>{labels[code][lang]} · {tier}B · {tokens(spend)} · {(rate * 100).toFixed(1)}%</title>
                     </circle>
                   </g>
                 ))}
-                {end && <text x={scale.x(end.spend)} dx="10" y={y(end.rate) + offsets[i] + 4} fill="currentColor" fontWeight="600">{code}</text>}
               </g>
             )
           })}
@@ -296,7 +299,7 @@ function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[];
         <tbody>
           {rows.map(({ code, tier, cells }) => (
             <tr key={code + '@' + tier}>
-              <th scope="row"><span>{code}</span>{labels[code][lang]}<small>{tier}B</small></th>
+              <th scope="row">{labels[code][lang]}<small>{tier}B</small></th>
               {cells.map((cell, i) => (
                 <td key={panels[i]?.key ?? i}>
                   <div className="hatb-run" data-complete={cell && cell.done === cell.planned ? '' : undefined}>
@@ -391,7 +394,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.code + '@' + row.tier}>
-                <th scope="row"><span>{row.code}</span>{labels[row.code][lang]}<small>{row.tier}B</small></th>
+                <th scope="row">{labels[row.code][lang]}<small>{row.tier}B</small></th>
                 <td data-label={head[1]}>{row.attempts ?? '—'}</td>
                 <td data-label={head[2]}>{short(row.tokens)}</td>
                 <td data-label={head[3]}>{percent(row.hit)}</td>
