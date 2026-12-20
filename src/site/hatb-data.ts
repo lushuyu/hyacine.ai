@@ -102,7 +102,8 @@ type Breakdown = Partial<Estimate> & {
 }
 type Metrics = Record<string, number | null>
 // How far the runs have got: per `<config>@<tier>/<family>`, tasks finished out of planned.
-type Progress = { updated?: string; runs?: Record<string, { done?: number; planned?: number }> }
+type Count = { done?: number; planned?: number }
+type Progress = { updated?: string; stages?: Record<string, Count>; runs?: Record<string, Count> }
 // Tokens, speed and cost at the model's public API price, per `<config>@<tier>` and in total.
 type Spend = {
   attempts?: number
@@ -165,7 +166,9 @@ function dimensions(data: Results) {
       }
     }
   }
-  return { families: [...families], tiers: [...tiers].sort((a, b) => a - b) }
+  // Known families keep one order whatever order the file lists them in.
+  const order = (family: string) => { const i = ['tbsci', 'sab'].indexOf(family); return i < 0 ? 99 : i }
+  return { families: [...families].sort((a, b) => order(a) - order(b)), tiers: [...tiers].sort((a, b) => a - b) }
 }
 
 function count(value?: number) {
@@ -192,7 +195,15 @@ function readProgress(progress: Progress | undefined, families: string[]) {
   const cells = rows.flatMap(({ cells }) => cells.filter((cell) => cell !== undefined))
   const total = cells.reduce((sum, { done, planned }) => ({ done: sum.done + done, planned: sum.planned + planned }), { done: 0, planned: 0 })
   const updated = progress?.updated && !Number.isNaN(Date.parse(progress.updated)) ? new Date(progress.updated) : undefined
-  return { rows, total, updated }
+  // The steps before the test runs: calibrating the budget, then picking each family's baseline.
+  const steps = ['calibrate', 'dev']
+  const stages = Object.entries(progress?.stages ?? {}).flatMap(([key, stage]) => {
+    const planned = count(stage?.planned)
+    return planned ? [{ key, done: Math.min(count(stage?.done) ?? 0, planned), planned }] : []
+  })
+  const rank = (key: string) => { const i = steps.indexOf(key); return i < 0 ? 99 : i }
+  stages.sort((a, b) => rank(a.key) - rank(b.key))
+  return { rows, total, updated, stages }
 }
 
 function readSpend(spend?: Spend) {

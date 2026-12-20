@@ -278,8 +278,15 @@ type Progress = ReturnType<typeof useHatb>['models'][number]['progress']
 // Tasks finished out of planned, per configuration, budget tier and family.
 function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[]; lang: Language }) {
   const zh = lang === 'zh'
-  const { rows, total, updated } = progress
+  const { rows, total, updated, stages } = progress
   const share = (done: number, planned: number) => (planned ? (100 * done) / planned : 0)
+  const steps: Record<string, { name: string; what: string }> = zh ? {
+    calibrate: { name: '校准预算', what: '开发题上单干、不设上限，定出基准预算 B' },
+    dev: { name: '选对照', what: '开发题上单干和单干多次择优各跑 1B，选出每个任务集的对照' },
+  } : {
+    calibrate: { name: 'Calibrating the budget', what: 'Solo on the development tasks with no limit, to set the base budget B' },
+    dev: { name: 'Choosing baselines', what: 'Solo and Solo, best of several at 1B on the development tasks, to pick each family\'s baseline' },
+  }
   return (
     <section className="index" data-anchor="progress">
       <div className="hatb-heading">
@@ -293,6 +300,24 @@ function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[];
         aria-valuemin={0} aria-valuemax={total.planned} aria-valuenow={total.done}>
         <i style={{ width: share(total.done, total.planned) + '%' }} />
       </div>
+      {stages.length > 0 && (
+        <table className="hatb-progress hatb-stages">
+          <thead><tr><th scope="col" colSpan={2}>{zh ? '准备阶段' : 'Before the test runs'}</th></tr></thead>
+          <tbody>
+            {stages.map(({ key, done, planned }) => (
+              <tr key={key}>
+                <th scope="row">{steps[key]?.name ?? key}{steps[key] && <span className="hatb-basis">{steps[key].what}</span>}</th>
+                <td>
+                  <div className="hatb-run" data-complete={done === planned ? '' : undefined}>
+                    <div className="hatb-bar"><i style={{ width: share(done, planned) + '%' }} /></div>
+                    <span>{done}<small> / {planned}</small></span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <table className="hatb-progress">
         <thead>
           <tr>
