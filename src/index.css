@@ -372,3 +372,198 @@ footer nav { font-size: 14px; gap: 26px; }
   .scores thead th { padding-left: 8px; font-size: 12px; }
   .scores tbody td { padding-left: 8px; font-size: 16px; }
 }
+
+/* Changing language: the new text fades in over the old, the reader's place
+   kept (see useLanguage). The floating controls stay as they are. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: 340ms cubic-bezier(.2, 0, 0, 1) both language-in; }
+}
+::view-transition-old(reading-bar) { display: none; }
+::view-transition-new(reading-bar) { animation: none; }
+@keyframes language-in { from { opacity: 0; filter: blur(1.5px); } }
+
+/* A model row ends in its score tables, so its arrow is not the row's last
+   child: give it the same size and motion as the other rows' arrows. */
+.scored > svg:not(.project-mark) { justify-self: end; width: 27px; stroke-width: 1.4; }
+.scored:is(:hover, :focus-within) > svg:not(.project-mark) { transform: translateX(4px); }
+.scored:has(.comparisons > a:hover) > svg:not(.project-mark) { transform: none; }
+@media (max-width: 720px) { .scored > svg:not(.project-mark) { width: 24px; } }
+
+/* Research index: the analysis articles. */
+.index.analysis { margin-top: 76px; }
+.articles .entry {
+  display: grid;
+  /* The same columns as the model rows above: the titles start where the model names do. */
+  grid-template-columns: 90px minmax(0, 1fr) 48px;
+  column-gap: 16px;
+  align-items: baseline;
+  padding-block: 30px 32px;
+}
+.entry time { font: 13px/1.6 var(--mono); color: var(--violet); white-space: nowrap; }
+.entry h3 { font-size: clamp(23px, 1.95vw, 28px); line-height: 1.3; transition: color .25s; }
+.entry h3:lang(zh) { font-weight: 560; letter-spacing: normal; line-height: 1.45; }
+.entry p { margin-top: 10px; max-width: 46em; font-size: 16px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+.entry p:lang(zh) { max-width: 42em; font-size: 15.5px; line-height: 1.85; }
+.entry > svg { align-self: center; justify-self: end; width: 27px; stroke-width: 1.4; transition: transform .35s; }
+.entry:is(:hover, :focus-visible) h3 { color: var(--violet); }
+.entry:is(:hover, :focus-visible) > svg { transform: translateX(4px); color: var(--violet); }
+.entry:focus-visible { outline: 2px solid var(--violet); outline-offset: 6px; }
+
+/* An article: contents beside a column of text set for reading. Its running
+   text uses the reader's system font for Chinese, so every character in it is
+   drawn alike; the site's subset fonts carry the titles. */
+.article {
+  --reading: "DM Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 680px) 1fr;
+  column-gap: 64px;
+  padding-block: 36px 8px;
+}
+.article-head { grid-column: 2 / -1; padding-bottom: 48px; }
+.article-head h1 { max-width: 17em; font-size: clamp(38px, 4.1vw, 60px); line-height: 1.1; text-wrap: balance; }
+.article-head h1:lang(zh) { max-width: 15em; font-size: clamp(32px, 3.3vw, 48px); line-height: 1.32; }
+.kicker { display: flex; gap: 14px; align-items: baseline; margin-bottom: 18px; font: 13px/1.4 var(--mono); color: var(--muted); }
+.kicker span { color: var(--violet); }
+.dek { margin-top: 22px; max-width: 34em; font-size: clamp(18px, 1.45vw, 20px); line-height: 1.6; color: #44445a; text-wrap: pretty; }
+.dek:lang(zh) { max-width: 32em; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.9; }
+.article-wait { min-height: 80vh; }
+
+.contents { display: block; grid-column: 1; grid-row: 2; position: sticky; top: 32px; align-self: start; padding-top: 6px; }
+.contents p { margin-bottom: 14px; font: 13px var(--mono); color: var(--violet); }
+.contents ol { border-left: 1px solid var(--rule); }
+.contents a {
+  display: block;
+  margin-left: -1px;
+  padding: 7px 0 7px 16px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+  transition: color .2s, border-color .2s;
+}
+.contents a:hover { color: var(--ink); }
+.contents a[aria-current] { color: var(--violet); border-color: var(--violet); }
+
+.prose { grid-column: 2; grid-row: 2; font-family: var(--reading); font-size: 18px; line-height: 1.72; color: #26263c; }
+.prose:lang(zh) { font-size: 17px; line-height: 1.95; }
+.prose > * + * { margin-top: 1.15em; }
+.prose p { text-wrap: pretty; }
+.prose :is(h2, h3) { margin-top: 2.3em; font-size: clamp(26px, 2.1vw, 31px); line-height: 1.28; color: var(--ink); scroll-margin-top: 28px; text-wrap: balance; }
+.prose :is(h2, h3):lang(zh) { font-size: clamp(22px, 1.75vw, 26px); line-height: 1.45; }
+.prose :is(h2, h3) + * { margin-top: .8em; }
+/* Links read as text: the same ink, a quiet violet rule under it that firms up on hover. */
+.prose a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(85 67 199 / .32);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .28em;
+  text-decoration-skip-ink: auto;
+  transition: color .2s, text-decoration-color .2s;
+}
+.prose a:is(:hover, :focus-visible) { color: var(--violet); text-decoration-color: var(--violet); }
+.prose strong { font-weight: 650; color: var(--ink); }
+.prose :is(ul, ol) { padding-left: 1.4em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: .45em; }
+.prose li::marker { color: var(--violet); }
+.prose figure { margin-block: 2.2em; }
+.prose figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+.prose figcaption { margin-top: 12px; font-size: 14px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+.prose .table { margin-block: 1.9em; overflow-x: auto; }
+.prose .table:focus-visible { outline: 2px solid var(--violet); outline-offset: 4px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.prose :is(th, td) { padding: 11px 16px 11px 0; text-align: left; vertical-align: top; }
+.prose :is(th, td):last-child { padding-right: 0; }
+.prose thead th { padding-top: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.prose tbody tr { border-top: 1px solid var(--rule); }
+.prose tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+.prose tbody th { font-weight: 600; color: var(--ink); }
+
+.index.more { margin-top: 96px; }
+
+/* The language switch and a way back up, in glass over the text. */
+.reading-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  translate: -50% 0;
+  view-transition-name: reading-bar;
+  transition: opacity .3s, translate .4s cubic-bezier(.2, 0, 0, 1);
+}
+.reading-bar[data-shown="false"] { opacity: 0; translate: -50% 18px; pointer-events: none; }
+
+@media (max-width: 1180px) {
+  .article { grid-template-columns: minmax(0, 720px); }
+  .article-head, .prose { grid-column: 1; }
+  .contents { display: none; }
+}
+/* Narrower, the date goes above the title. */
+@media (max-width: 1050px) {
+  .articles .entry { grid-template-columns: minmax(0, 1fr) 36px; row-gap: 6px; }
+  .entry time { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .index.analysis { margin-top: 52px; }
+  .articles .entry { grid-template-columns: minmax(0, 1fr) 26px; row-gap: 8px; padding-block: 22px 24px; }
+  .entry > svg { width: 24px; align-self: start; margin-top: 4px; }
+  .entry h3 { font-size: min(23px, 5.6vw); }
+  .entry p, .entry p:lang(zh) { font-size: 15px; }
+  .article { padding-top: 22px; }
+  .article-head { padding-bottom: 34px; }
+  .article-head h1 { font-size: min(9vw, 40px); }
+  .article-head h1:lang(zh) { font-size: min(7.6vw, 34px); }
+  .prose { font-size: 17px; }
+  .prose:lang(zh) { font-size: 16.5px; line-height: 1.9; }
+  .prose figure { margin-inline: -2%; }
+  .prose table { font-size: 14px; }
+  .prose :is(th, td) { padding-right: 12px; }
+  .index.more { margin-top: 64px; }
+}
+
+/* Research index: benchmarks and analysis in two equal columns. */
+.research-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; align-items: start; }
+.research-columns .index.analysis { margin-top: 0; }
+.research-columns .scored { grid-template-columns: 58px minmax(0, 1fr) 32px; column-gap: 16px; row-gap: 20px; padding-block: 30px 32px; min-height: 0; }
+.research-columns .scored .project-mark { width: 46px; }
+.research-columns .scored h3 { font-size: clamp(21px, 1.75vw, 26px); }
+.research-columns .comparisons { grid-template-columns: minmax(0, 1fr); }
+.research-columns .scores { max-width: 380px; }
+.research-columns .articles .entry { grid-template-columns: minmax(0, 1fr) 32px; row-gap: 6px; padding-block: 30px 32px; }
+.research-columns .entry time { grid-column: 1 / -1; }
+.research-columns .entry h3 { font-size: clamp(21px, 1.75vw, 26px); }
+.research-columns .entry p { font-size: 15.5px; }
+.research-columns .entry p:lang(zh) { font-size: 15px; }
+.research-columns .entry > svg, .research-columns .scored > svg:not(.project-mark) { width: 24px; }
+@media (max-width: 1050px) {
+  .research-columns { grid-template-columns: minmax(0, 1fr); }
+  .research-columns .index.analysis { margin-top: 64px; }
+  .research-columns .scored { grid-template-columns: 70px minmax(0, 1fr) 36px; }
+  .research-columns .scored .project-mark { width: 54px; }
+  .research-columns .scores { max-width: 440px; }
+}
+@media (max-width: 720px) {
+  .research-columns .index.analysis { margin-top: 52px; }
+  .research-columns .scored { grid-template-columns: 44px minmax(0, 1fr) 26px; }
+  .research-columns .scored .project-mark { width: 42px; }
+  .research-columns .scores { max-width: none; }
+  .research-columns .articles .entry { grid-template-columns: minmax(0, 1fr) 26px; padding-block: 22px 24px; }
+}
+/* Each row's arrow beside its title, as in the model rows. */
+.research-columns .entry > svg { grid-row: 2; grid-column: 2; align-self: start; margin-top: .35em; }
+.entry h3:lang(zh) { text-wrap: pretty; }
+/* The long model names, sized as they were when the list stood under the opening. */
+@media (max-width: 720px) {
+  .research-columns .scored h3 { font-size: min(22px, 5.2vw); }
+  .research-columns .entry h3 { font-size: min(22px, 5.6vw); }
+}
+@media (max-width: 380px) {
+  .research-columns .scored h3 { font-size: 4.8vw; }
+}

@@ -1,0 +1,504 @@
+{
+ "slug": "kimi-compute-mountain",
+ "source": "https://blog.lushuyu.com/656.html",
+ "date": "2026-12-12",
+ "title": {
+  "zh": "来自中原一群模型，结庐算力山：Kimi篇",
+  "en": "Kimi: Settling on Compute Mountain"
+ },
+ "summary": {
+  "zh": "同样把套餐用满，Kimi 套餐里的 K3.1 Pro 一份比 Claude 订阅里的 Opus 5.5 贵 9 倍。放到昇腾上，它的 API 毛利仍有九成，新套餐的杠杆却只有 Claude Max 的 1/13，我倾向于是卡不够。",
+  "en": "Maxed out, a serving of K3.1 Pro on a Kimi plan costs 9× what Opus 5.5 does on a Claude plan. On Ascend its API still runs near a 90% gross margin, yet the new plan’s leverage is a thirteenth of Claude Max’s. Most likely there aren’t enough cards."
+ },
+ "blocks": [
+  {
+   "type": "p",
+   "en": "This post was first published on this blog. The original is in Chinese, and the English is a translation.",
+   "zh": "本文首发于博客，原文用中文写成，英文是译文。"
+  },
+  {
+   "type": "p",
+   "en": "Disclaimer: all data and estimates in this post come from public information. Nothing here comes from non-public channels.",
+   "zh": "声明：本文的数据和推算全部来自公开信息，不涉及任何非公开渠道。"
+  },
+  {
+   "type": "p",
+   "en": "I’ve wanted to run these numbers for a long time, and I was always missing one figure: how much K3.1 Pro a Kimi plan actually gets you. Kimi doesn’t publish its Code quota. After going through a round of community measurements, I can finally put it next to Anthropic’s subscription.",
+   "zh": "其实这笔账我想算很久了，一直缺一个数，就是Kimi的套餐到底能用多少K3.1 Pro。官方不公布Code额度，翻了一圈社区的实测，总算能把它和Anthropic的订阅放在一起比了。"
+  },
+  {
+   "type": "p",
+   "en": "The bottom line: <strong>max out both plans, and Opus 5.5 inside the subscription costs about $1 a serving, while K3.1 Pro inside the Kimi plan you can buy today costs $8.9 a serving, a 9× gap. On the API alone, though, K3.1 Pro is 30% cheaper than Opus, and on Ascend its gross margin is around 90% as long as the inference stack isn’t too bad. The new plans’ 4.5× leverage is even lower than the break-even line for the worst inference stack with everyone maxing out, so my guess is a shortage of cards.</strong>",
+   "zh": "结论：<strong>同样把套餐用满，订阅里的opus 5.5大概1美元一份，现在能买到的Kimi套餐里K3.1 Pro一份要8.9美元，差了9倍。但只走API的话K3.1 Pro比opus便宜三成，放到昇腾上只要推理栈不是太差，毛利率也有九成。而新套餐4.5倍的杠杆，比推理栈最差、人人用满时的回本线还低，我倾向于认为是缺卡。</strong>"
+  },
+  {
+   "type": "p",
+   "en": "A serving here means one million output tokens plus all the input that comes with them. Coding traffic has far more input than output, so I simply use the mix DeepSeek published as a stand-in for Claude and Kimi: input to output 124.5 to 1, 97.2% cache hits. At list price a serving of Opus 5.5 is $58.1, K3.1 Pro is $41.2 on the international site, and ¥270.6 on the domestic one, which is close to the international price. Leverage is the API list-price value you can get out of a maxed-out plan, divided by the monthly fee.",
+   "zh": "这里的一份指的是一百万输出token外加它的所有的输入，写代码的流量输入远多于输出，我直接用deepseek公布的数据类比Claude和Kimi，输入输出124.5比1，缓存命中97.2%。按标价opus 5.5【一份】是58.1美元，K3.1 Pro国际站41.2美元，国内的套餐270.6元（和国际站差距不大）。杠杆就是套餐用满能用出的API标价除以月费。"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "id": "how-much-k3-1-pro-a-kimi-plan-gets-you",
+   "en": "How much K3.1 Pro a Kimi plan gets you",
+   "zh": "Kimi的套餐能用多少K3.1 Pro"
+  },
+  {
+   "type": "p",
+   "en": "Kimi’s plans come in two generations. After K3 launched on July 19, the plans <a href=\"https://post.smzdm.com/p/a82p33en/\">went off sale for more than two months</a>. When they came back at the end of September they had new names. The prices didn’t move, but the rules did. <a href=\"https://www.kimi.com/code/docs/kimi-code/membership.html\">The old plans had three layers of limits, per 5 hours, per week and per month, and the new plans dropped the weekly one</a>. That sounds like good news, but <a href=\"https://wokey.ai/kimi-code-limits\">a month now holds only about 12.5 five-hour windows</a>, where the old plans worked out to 25.",
+   "zh": "Kimi的套餐分两代。7月19日K3上线之后<a href=\"https://post.smzdm.com/p/a82p33en/\">停售了两个多月</a>，9月底恢复的时候换了一套名字，价格没动，规则动了。<a href=\"https://www.kimi.com/code/docs/kimi-code/membership.html\">老套餐有5小时、每周、每月三层限额，新套餐把每周那层去掉了</a>，听上去是好事，但<a href=\"https://wokey.ai/kimi-code-limits\">一个月只剩大约12.5个5小时窗口</a>，老套餐相当于25个。"
+  },
+  {
+   "type": "p",
+   "en": "Someone who holds both an old Allegro and a new Max, each ¥699, <a href=\"https://linux.do/t/topic/3069671\">measured how much quota each million tokens costs</a>. I folded his weights through the traffic mix above, and took the ratios between tiers from <a href=\"https://www.sina.cn/weibo/detail/5357477820630662.html\">another measurement of the monthly quotas</a>.",
+   "zh": "有人手上同时有一个老Allegro和一个新Max，都是699元，<a href=\"https://linux.do/t/topic/3069671\">把每百万token扣多少额度测了出来</a>。我拿他的权重按上面的流量结构折了一下，各档之间的比例用的是<a href=\"https://www.sina.cn/weibo/detail/5357477820630662.html\">另一份月额度的实测</a>。"
+  },
+  {
+   "type": "table",
+   "head": [
+    [
+     "Tier",
+     "Monthly fee",
+     "API list value when maxed out",
+     "Leverage"
+    ]
+   ],
+   "rows": [
+    [
+     "New Plus",
+     "¥99",
+     "¥195",
+     "2.0×"
+    ],
+    [
+     "New Pro",
+     "¥199",
+     "¥975",
+     "4.9×"
+    ],
+    [
+     "New Max",
+     "¥699",
+     "¥3,122",
+     "4.5×"
+    ],
+    [
+     "New Ultra",
+     "¥1,399",
+     "¥6,243",
+     "4.5×"
+    ],
+    [
+     "Old Allegretto",
+     "¥199",
+     "¥1,939",
+     "9.7×"
+    ],
+    [
+     "Old Allegro",
+     "¥699",
+     "¥6,044",
+     "8.6×"
+    ]
+   ]
+  },
+  {
+   "type": "p",
+   "en": "In other words, the new plans you can actually get today have half the leverage of the old ones.",
+   "zh": "也就是说现在能抢到的新套餐，杠杆只有老套餐的一半。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-subscription-leverage-logos.webp",
+   "width": 2100,
+   "height": 1520,
+   "alt": "Subscription leverage by plan"
+  },
+  {
+   "type": "p",
+   "en": "One more thing: this leverage depends heavily on the cache hit rate. Inside a plan, cache hits cost almost no quota, while on the API they cost ¥1.3 per million. So the same new Max is 3.2× at a 92% hit rate and as much as 10.6× at 99%. Someone says <a href=\"https://www.locdd.com/t/topic/106583\">a new Max can run 4.8 billion tokens a month</a>, and that may well be a person at the 99% end.",
+   "zh": "还有一点要说，这个杠杆和缓存命中率关系很大。套餐里缓存命中几乎不扣额度，API里却要1.3元一百万，所以同一个新Max，命中率92%的时候是3.2倍，99%的时候能到10.6倍。有人说<a href=\"https://www.locdd.com/t/topic/106583\">新Max一个月能跑48亿token</a>，搞不好就是99%命中这一头的人。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-cache-hit-rate-vs-leverage.webp",
+   "width": 2100,
+   "height": 1240,
+   "alt": "The same plan, three cache hit rates"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "id": "what-a-serving-costs-after-the-subsidy",
+   "en": "What a serving costs after the subsidy",
+   "zh": "补贴之后一份多少钱"
+  },
+  {
+   "type": "p",
+   "en": "So here comes everyone’s favorite part, the arithmetic. SemiAnalysis measured Claude’s $200 plan: maxed out, it yields $11,726 of API value, which is 58.6×. Put the plans side by side:",
+   "zh": "那么又到了喜闻乐见的计算环节。Claude的200美元套餐SemiAnalysis测过，用满能用出11726美元的API价值，58.6倍。把几家放在一起："
+  },
+  {
+   "type": "table",
+   "head": [
+    [
+     "Plan",
+     "Monthly fee",
+     "Servings when maxed out",
+     "Cost per serving"
+    ]
+   ],
+   "rows": [
+    [
+     "Claude Max 20x, running Opus 5.5",
+     "$200",
+     "202",
+     "$0.99"
+    ],
+    [
+     "Kimi old Allegro",
+     "¥699",
+     "22.3",
+     "$4.6"
+    ],
+    [
+     "<a href=\"https://opencode.ai/go\">OpenCode Go</a>",
+     "$10",
+     "1.5",
+     "$6.9"
+    ],
+    [
+     "Kimi new Max",
+     "¥699",
+     "11.5",
+     "$8.9"
+    ]
+   ]
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-price-per-serving-logos.webp",
+   "width": 2100,
+   "height": 1320,
+   "alt": "What one serving costs inside a maxed-out subscription"
+  },
+  {
+   "type": "p",
+   "en": "Opus inside the subscription is 9× cheaper than K3.1 Pro inside the new Max, and 4.6× cheaper than inside the old Allegro. For every dollar, Claude Max buys 1 serving of Opus and Kimi’s new Max buys only 0.11 servings of K3.1 Pro, and the thing on the other side of that comparison is Opus 5.5. For the people who love maxing out their subscriptions, as long as both are available to buy, I can’t think of a reason to pick the latter.",
+   "zh": "订阅里的opus比新Max里的K3.1 Pro便宜9倍，比老Allegro也便宜4.6倍。每花1美元，Claude Max能换1份opus，Kimi新Max只能换0.11份K3.1 Pro，但对比的那可是opus 5.5。对于最喜欢把订阅用满的那批人，只要两边都买得到，我想不出选后者的理由。"
+  },
+  {
+   "type": "p",
+   "en": "But Anthropic actually loses money on these people. A user who maxes out costs it roughly $940 a month and pays only $200. It can afford this because the average subscriber uses only about a tenth of the quota.",
+   "zh": "但A\\在这批人身上其实是亏的，用满的人每月成本大概940美元，只收200。它敢这么给，是因为订阅用户平均只用掉额度的一成左右。"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "id": "what-happens-on-ascend",
+   "en": "What happens on Ascend",
+   "zh": "放到昇腾上会怎么样"
+  },
+  {
+   "type": "p",
+   "en": "Frankly, I have no number at all for how fast K3.1 Pro really runs on Ascend. Huawei and the community have both shipped adaptations, and both the Ascend build of vLLM and SGLang can run it, but all that’s public is relative figures like <a href=\"https://github.com/Atlas-Ascend-Fork/cann-recipes-infer\">about 2.8× faster</a>. There is no official absolute throughput, and all I could find is scattered tests in community PRs.",
+   "zh": "坦白说K3.1 Pro在昇腾上到底能跑多快，我完全没有数。华为和社区都发了适配，vLLM的昇腾版和SGLang都能跑，但公开的只有<a href=\"https://github.com/Atlas-Ascend-Fork/cann-recipes-infer\">快了约2.8倍</a>这种相对值，官方没有给过绝对吞吐，能找到的只有社区PR里零星的测试。"
+  },
+  {
+   "type": "p",
+   "en": "So I can only extrapolate from DeepSeek’s numbers. Flash has 16B active parameters, and on the 950DT it averages 3,306 tokens per second per card, counting the prefill cards. <a href=\"https://zhuanlan.zhihu.com/p/2067291584958407521\">K3 has 104B active</a>, which by inverse proportion gives 509 per second. That is the ceiling, for an inference stack as good as <a href=\"https://github.com/deepseek-ai/DeepInfer\">DeepInfer</a>. Third-party inference stacks are known to perform terribly, so I work with three tiers: <strong>optimistic</strong> is on par with DeepInfer, <strong>neutral</strong> is 50% of that, and <strong>pessimistic</strong> is 20%, which is what today’s public inference stacks measure at.",
+   "zh": "所以只能拿deepseek的数去推。Flash激活16B，在950DT上连同prefill卡平均每张卡每秒出3306个token，<a href=\"https://zhuanlan.zhihu.com/p/2067291584958407521\">K3激活104B</a>，按反比折是每秒509个，这是推理栈做到<a href=\"https://github.com/deepseek-ai/DeepInfer\">DeepInfer</a>那个水平的上限。而第三方写的推理栈效果奇差是已知的，所以我分三档来算：<strong>乐观</strong>就是和DeepInfer一样；<strong>中性</strong>取五成；<strong>悲观</strong>两成，这是现在公开推理栈实测出来的水平。"
+  },
+  {
+   "type": "p",
+   "en": "The pessimistic tier has real numbers behind it. <a href=\"https://github.com/vllm-project/vllm-ascend/pull/23054\">One PR</a> to the Ascend build of vLLM tested K3.1 decode on a single 950DT node with 8 cards at 32 concurrent streams. It reports TPOT down 0.99 ms and throughput up 79.6 tokens, 5% each, which works back to a steady-state output of roughly 1,660 tokens per second, or 208 per decode card and 53 per user. The ceiling extrapolated from DeepSeek’s numbers is 1,140 per decode card, so today’s figure is under 20% of the ceiling. <a href=\"https://docs.vllm.ai/projects/ascend/zh-cn/latest/user_guide/release_notes.html\">The December 3 release</a> added another 18.9% at high concurrency on 64 cards, but that compares a different configuration and can’t simply be multiplied onto this number, so I take 20% for the pessimistic tier.",
+   "zh": "悲观档是有数的。vLLM昇腾版<a href=\"https://github.com/vllm-project/vllm-ascend/pull/23054\">有一个PR</a>测了K3.1在950DT单节点8卡上的decode，32路并发，写的是TPOT降了0.99毫秒、吞吐涨了79.6个token，各5%，倒推出来稳态输出大概每秒1660个token，折每张decode卡208个，每个人拿到53个。按deepseek的数推出来的上限是每张decode卡1140个，所以现在是上限的两成不到，<a href=\"https://docs.vllm.ai/projects/ascend/zh-cn/latest/user_guide/release_notes.html\">12月3日那版</a>在64卡高并发下又提了18.9%，不过那是另一组配置下的对比，不能直接乘到这个数上，所以悲观档我就按两成算。"
+  },
+  {
+   "type": "p",
+   "en": "It’s much the same on the Nvidia side. Someone <a href=\"https://github.com/taishan1994/Simulation\">measured K3.1 Pro on four B300 machines</a> at 235 per card, also under 20% of the ceiling. <a href=\"https://inferencex.semianalysis.com/overview\">The figures InferenceX measured on a GB300 NVL72 cluster</a>, which I use later, come to roughly 190 output tokens per card, the same order of magnitude. So this isn’t an Ascend problem. It’s the gap between open-source inference stacks and in-house ones.",
+   "zh": "英伟达那边其实也差不多，有人在<a href=\"https://github.com/taishan1994/Simulation\">四台B300上实测K3.1 Pro</a>，每张卡235个，也是上限的两成不到。后面会用到的<a href=\"https://inferencex.semianalysis.com/overview\">InferenceX在GB300 NVL72集群上测的数</a>，折成输出大概是每张卡190个，还是同一个量级。也就是说这不是昇腾特有的问题，是开源推理栈和自研推理栈之间的差距。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-k31pro-gb300-output-throughput-per-chip.webp",
+   "width": 1460,
+   "height": 1792,
+   "alt": "InferenceX: output throughput per chip for Kimi K3.1 Pro on GB300 NVL72",
+   "caption": {
+    "en": "Chart from SemiAnalysis InferenceX.",
+    "zh": "图表来自 SemiAnalysis InferenceX。"
+   }
+  },
+  {
+   "type": "p",
+   "en": "For the cost of a card I use China Mobile’s procurement figures: ¥3.19 million for an 8-card server. Add the supporting equipment and five years of data-center power, and it amortizes to ¥10.9 per card-hour.",
+   "zh": "卡的成本用移动集采的口径，8卡整机319万，加上配套和五年的机房电费，摊下来每卡每小时10.9元。"
+  },
+  {
+   "type": "table",
+   "head": [
+    [
+     "",
+     "Optimistic",
+     "Neutral",
+     "Pessimistic"
+    ]
+   ],
+   "rows": [
+    [
+     "Output tokens per card per second",
+     "509",
+     "254",
+     "102"
+    ],
+    [
+     "Revenue per card-hour at Kimi’s domestic list price",
+     "¥496",
+     "¥248",
+     "¥99"
+    ],
+    [
+     "Load needed for revenue to cover the cost of a domestic card",
+     "2.2%",
+     "4.4%",
+     "11%"
+    ]
+   ]
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-revenue-per-card-hour-logos.webp",
+   "width": 2100,
+   "height": 1320,
+   "alt": "Revenue per card-hour on Ascend 950DT vs. what the card costs"
+  },
+  {
+   "type": "p",
+   "en": "At Kimi’s own list price, a card only has to sell 11 output tokens per second to pay for itself. Even in the pessimistic tier, a load of just over 10% is enough.",
+   "zh": "按Kimi自己的标价，一张卡每秒卖出11个输出token就够了，哪怕是悲观档，一成出头的负载也够。"
+  },
+  {
+   "type": "p",
+   "en": "For comparison, DeepSeek’s own Flash earns ¥118 to ¥236 per hour on this card, off-peak to peak.",
+   "zh": "作为对照，deepseek自己的Flash在这张卡上每小时是118到236元（峰谷）。"
+  },
+  {
+   "type": "p",
+   "en": "Leaving subscriptions aside and looking only at the API, a serving of K3.1 Pro is 30% cheaper than Opus. <a href=\"https://www.kimi.ai/resources/kimi-k3-1-pro-pricing\">Its output price is half of Opus’s</a>, but that half is <strong>inflated</strong>: both charge $0.20 for cache reads, and cache reads make up 40% to 60% of this kind of bill.",
+   "zh": "不看订阅只看API的话，K3.1 Pro一份比opus便宜三成。<a href=\"https://www.kimi.ai/resources/kimi-k3-1-pro-pricing\">它的输出价是opus的一半</a>，但其实这个便宜一半是<strong>有水分</strong>的，两家的缓存读都是0.20美元，而缓存读占这类账单的四到六成。"
+  },
+  {
+   "type": "p",
+   "en": "On the cost side, for Opus I work backward from SemiAnalysis’s estimate of the API gross margin, which gives about $4.7 a serving. K3.1 Pro on Ascend costs $1.8, $3.5 and $8.8 in the three tiers, for gross margins of 96%, 91% and 78%. In the pessimistic tier its cost is actually close to twice that of Opus.",
+   "zh": "成本那头，opus我用SemiAnalysis估的API毛利率倒推，一份大概4.7美元。K3.1 Pro在昇腾上三档分别是1.8、3.5、8.8美元，毛利率96%、91%、78%，悲观档的成本反而快到opus的两倍了。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-api-cost-per-serving-logos.webp",
+   "width": 2100,
+   "height": 1320,
+   "alt": "API only: what one serving costs to produce"
+  },
+  {
+   "type": "p",
+   "en": "So whether you look at the absolute amount or at the break-even line, Kimi’s API pricing is high. That isn’t a bad thing. High pricing has its own logic, and I argued in an earlier post that pricing like DeepSeek Pro and then discounting through plans on top is a sure way to lose money. The plan discount, which is the leverage, is what the rest of this post is about.",
+   "zh": "所以无论从绝对数额来看，还是从回本线来看，Kimi API定价本身是高的。这并不是坏事，高定价本身有自身的合理性，之前的文章也论述过像deepseek pro一样定价叠加plan打折是肯定亏的。而plan的打折/杠杆是接下来的重点讨论内容。"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "id": "so-how-much-leverage-can-a-plan-give",
+   "en": "So how much leverage can a plan give",
+   "zh": "那杠杆到底能给多少"
+  },
+  {
+   "type": "p",
+   "en": "How much leverage a plan can give is really just a division. Take a ¥699 plan and suppose tokens cost 10% of list price. At 10× leverage, a user who maxes out burns ¥6,990 of tokens at list price, which costs exactly ¥699, so the plan breaks even. If everyone maxes out, then, the most leverage you can give is 1 divided by the cost share.",
+   "zh": "套餐能给多大杠杆其实就是一道除法。拿一个699元的套餐举例，假设token的成本是标价的一成，那杠杆给到10倍的时候，用满的人能用掉6990元标价的token，成本正好699元，不赚不亏。所以人人都用满的话，杠杆最多给到1除以成本占比。"
+  },
+  {
+   "type": "p",
+   "en": "But not everyone maxes out. If the average user burns only 30% of the quota, the cost is only 30% too, and the leverage can go more than three times higher. Put together: break-even leverage equals 1 divided by the cost share, divided again by average utilization.",
+   "zh": "但不是人人都用满。如果平均每个人只用掉额度的三成，成本也只有三成，杠杆就还能再放大三倍多。合起来就是：打平的杠杆等于1除以成本占比，再除以平均利用率。"
+  },
+  {
+   "type": "p",
+   "en": "Cost share first, using the three inference-stack tiers from the previous section. Cards can’t run at full load all the time, so I assume an average load of 50%. Revenue per card-hour is then half of what the table above shows: ¥248 optimistic, ¥124 neutral, ¥50 pessimistic. The cost of a card is fixed at ¥10.9 per hour, and dividing it by revenue gives cost as a share of list price: 4.4%, 8.8% and 22% for the three tiers. In other words, for every ¥100 of tokens sold at list price, ¥4.4, ¥8.8 or ¥22 goes to the cards, depending on how good the infra is, and the rest is gross margin.",
+   "zh": "先说成本占比，接着用上一节推理栈的三档。卡不可能一直满载，我按平均50%负载算，一张卡每小时的收入就是上面那张表的一半，乐观档248元，中性档124元，悲观档50元。卡的成本是固定的每小时10.9元，拿它除以收入，就是成本占标价的比例，三档分别是4.4%、8.8%、22%。也就是说按标价卖出100元的token，花在卡上的钱分别是4.4元、8.8元、22元（取决于infra水平），剩下的是毛利。"
+  },
+  {
+   "type": "p",
+   "en": "Now utilization, where I take three cases. One is 10%, which is Anthropic’s level. Another is 80%, meaning most people max out. In the middle I take 60%, which has a direct data point: in August, OpenCode’s dax <a href=\"https://x.com/thdxr/status/2086599224674681242\">said on X</a> that Go users that week spent an average of $1.14 per person per day on DeepSeek’s Flash. That is $34 a month, and Go’s monthly quota at the time was $60, so Flash alone used up nearly 60% of the quota.",
+   "zh": "再说利用率，我取三种情况。一成，这是Anthropic的水平；八成，也就是大部分人都用满；中间取六成，这个有一个直接的数，OpenCode的dax八月的时候<a href=\"https://x.com/thdxr/status/2086599224674681242\">在X上说过</a>，Go用户那一周平均每人每天在deepseek的Flash上花1.14美元，折一个月是34美元，而那时候Go一个月的额度是60美元，也就是说光Flash一个模型就用掉了额度的将近六成。"
+  },
+  {
+   "type": "p",
+   "en": "Combine the two and you get the table below. Each cell is the leverage at which that case <strong>exactly breaks even</strong>:",
+   "zh": "两头一组合，就是下面这张表，每一格是那种情况下<strong>刚好不赚不亏的杠杆</strong>："
+  },
+  {
+   "type": "table",
+   "head": [
+    [
+     "Average share of quota used",
+     "Optimistic infra stack, cost share 4.4%",
+     "Neutral infra stack, cost share 8.8%",
+     "Pessimistic infra stack, cost share 22%"
+    ]
+   ],
+   "rows": [
+    [
+     "10%, Claude’s level",
+     "227×",
+     "114×",
+     "45×"
+    ],
+    [
+     "60%, OpenCode’s level",
+     "38×",
+     "19×",
+     "7.6×"
+    ],
+    [
+     "80%, most people max out",
+     "28×",
+     "14×",
+     "5.7×"
+    ]
+   ]
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-break-even-leverage-logos.webp",
+   "width": 2100,
+   "height": 1520,
+   "alt": "At what leverage a subscription starts losing money"
+  },
+  {
+   "type": "p",
+   "en": "Take the 5.7× in the bottom-right corner. It means that with the worst inference stack and 80% of people maxing out, 5.7× leverage exactly breaks even, and anything higher loses money. To keep a 50% gross margin, divide the numbers in the table by 2. Check it against Anthropic’s own public filings: cost is about 8% of list price and utilization is 10%, so a 50% margin corresponds to 62×. What it actually gives is 58.6×, which roughly matches.",
+   "zh": "比如右下角的5.7倍，意思是推理栈最差、八成的人又都用满的时候，杠杆给到5.7倍刚好打平，再高就亏。想留五成毛利的话，表里的数再除以2。拿Anthropic自己的上市财报验一下，成本大概占标价的8%，利用率一成，留五成毛利对应62倍，它实际给的是58.6倍，基本对得上。"
+  },
+  {
+   "type": "p",
+   "en": "Now the leverage actually on offer: Claude Max is 58.6×, Kimi’s old plans 8.6×, K3.1 Pro inside OpenCode Go 6×, and Kimi’s new plans 4.5×. The new plans sit below even the worst cell of the break-even table, 5.7×. Even if you want a 50% margin and divide the table by 2, they are only above the pessimistic tier’s 3.8× and 2.8×. That amounts to pricing for the worst inference stack, everyone maxing out, and a margin on top, which is bizarre.",
+   "zh": "再看实际给出来的杠杆，Claude Max是58.6倍，Kimi老套餐8.6倍，OpenCode Go里的K3.1 Pro是6倍，Kimi新套餐4.5倍。新套餐比打平那张表里最差的一格5.7倍还低，就算要留五成毛利，把表里的数除以2，它也只比悲观档的3.8倍和2.8倍高，等于是按推理栈最差、人人用满、还要留毛利来定的，这就很邪门了。"
+  },
+  {
+   "type": "p",
+   "en": "With Kimi on Ascend cards, we can even infer the gross margin of the new plans from the infra stack:",
+   "zh": "Kimi在使用昇腾卡的情况下，新套餐的毛利率我们甚至都可以根据infra栈给推断出来："
+  },
+  {
+   "type": "table",
+   "head": [
+    [
+     "Average share of quota used",
+     "Optimistic infra stack, cost share 4.4%",
+     "Neutral infra stack, cost share 8.8%",
+     "Pessimistic infra stack, cost share 22%"
+    ]
+   ],
+   "rows": [
+    [
+     "10%, Claude’s level",
+     "98%",
+     "96%",
+     "90%"
+    ],
+    [
+     "60%, OpenCode’s level",
+     "88%",
+     "76%",
+     "41%"
+    ],
+    [
+     "80%, most people max out",
+     "84%",
+     "69%",
+     "21%"
+    ]
+   ]
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-new-plan-gross-margin-logos.webp",
+   "width": 2100,
+   "height": 1280,
+   "alt": "Hardware gross margin of Kimi’s new plans at 4.5x leverage"
+  },
+  {
+   "type": "p",
+   "en": "At the new Max’s 4.5×, margins at 60% utilization are 88%, 76% and 41% across the three tiers, and even with 80% of people maxing out, the pessimistic tier still makes 21%. The old Allegro’s 8.6×, at 80% utilization in the pessimistic tier, loses 52%.",
+   "zh": "按新Max的4.5倍，利用率六成的时候三档利润率是88%、76%、41%，就算八成的人用满，悲观档也还有21%。老Allegro的8.6倍在八成利用率、悲观档下是亏52%的。"
+  },
+  {
+   "type": "p",
+   "en": "One thing to think about: why do the margins on Kimi’s plans also come out so large in this table?",
+   "zh": "一个思考，为什么拉表来看Kimi套餐的利润率也很大？"
+  },
+  {
+   "type": "p",
+   "en": "Mainly because the plans are stingy. 4.5× leverage isn’t high in any cell, and Kimi’s API list price is itself set high, so the leverage multiplies a high list price. Claude’s $100 plan gets you roughly 12.7B tokens of Opus 5.5 a month, which I estimate by halving the measurement for the $200 tier. Switch to the similarly priced Kimi new Max at ¥699 and you get only about 1.4B tokens of K3.1 Pro, nearly 9× less.",
+   "zh": "主要是套餐给的抠门，4.5倍的杠杆放在哪一格里都不算高，而且Kimi的API标价本身就定得高，杠杆是乘在一个高标价上的。Claude 100美元的套餐一个月能用大概12.7B token的Opus 5.5，这是拿200美元那档的实测折半估的，但是换成价格相近的Kimi新Max套餐，699元，只能用大概1.4B token的K3.1 Pro，差了将近9倍。"
+  },
+  {
+   "type": "p",
+   "en": "There has to be an explanation. My guess is still that there aren’t enough cards. When cards are short, every token a subscription burns could have been sold through the API at list price, so any leverage at all is giving money away. That would also explain pulling the old plans and halving the new ones.",
+   "zh": "那总得有一个解释吧。我倾向于认为还是没卡，卡不够的时候订阅用掉的每一个token本来都能按标价卖给API，杠杆给多少都是在让利，老套餐停售、新套餐砍半也说得通。"
+  },
+  {
+   "type": "h",
+   "level": 2,
+   "id": "why-opencode-dares-to-give-6",
+   "en": "Why OpenCode dares to give 6×",
+   "zh": "OpenCode为什么敢给6倍"
+  },
+  {
+   "type": "p",
+   "en": "Now OpenCode. Go costs $10 a month, and <a href=\"https://www.usagepricing.com/blueprint/activity/opencode-2026-11-30-kimi-k3-1-pro-go-limit-raise\">on November 30 it raised the monthly K3.1 Pro quota from $15 to $60</a>, which maxes out at 1.46 servings. It signed its own compute agreements.",
+   "zh": "再说OpenCode。Go月费10美元，<a href=\"https://www.usagepricing.com/blueprint/activity/opencode-2026-11-30-kimi-k3-1-pro-go-limit-raise\">11月30日把K3.1 Pro的月额度从15美元提到了60美元</a>，用满是1.46份。它是自己签了算力协议的。"
+  },
+  {
+   "type": "p",
+   "en": "For cost I go straight to SemiAnalysis’s <a href=\"https://inferencex.semianalysis.com/overview\">InferenceX</a>. Overseas data centers certainly build clusters, so I look at GB300 NVL72. It benchmarked K3.1 Pro on AgentX, a long-context coding workload, and self-hosting costs 1/16 of the official API price, meaning $100 of tokens at list price costs only $6. The ratio is low not because the open-source inference stack runs fast, since as I said above it is under 20% of the ceiling, but because Kimi’s list price is set high. That figure, though, assumes a big company that buys its own cards and keeps them fully loaded. OpenCode rents. InferenceX puts <a href=\"https://inferencex.semianalysis.com/chips/gb300-nvl72\">the retail price of GB300 NVL72 at $5 per card-hour</a>, more than double the cost of owning, so for OpenCode $100 of tokens at list price costs about $13. I don’t apply the half-load discount here, because its compute should be scheduled dynamically: when nobody is using K3.1 Pro the cards run other models instead of sitting idle.",
+   "zh": "成本这头直接用SemiAnalysis的<a href=\"https://inferencex.semianalysis.com/overview\">InferenceX</a>。海外数据中心肯定是组集群的，所以看GB300 NVL72。它拿AgentX这个长上下文写代码的负载实测了K3.1 Pro，自建的成本是官方API价的1/16，也就是按标价卖100美元的token，成本只要6美元。这个比例低，不是因为开源推理栈跑得有多快，上面说过它也就是上限的两成不到，而是Kimi的标价本身定得高。不过这是大厂自己买卡、卡一直跑满的口径。OpenCode是租卡，InferenceX给GB300 NVL72的<a href=\"https://inferencex.semianalysis.com/chips/gb300-nvl72\">零售价是每卡每小时5美元</a>，比自有贵了一倍多，所以对它来说卖100美元标价的token，成本大概13美元。这里我没有再按半载打折，它的算力应该是动态调的，K3.1 Pro没人用的时候卡会去跑别的模型，不会空着。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-k31pro-gb300-vs-api-logos.webp",
+   "width": 2100,
+   "height": 1480,
+   "alt": "Kimi K3.1 Pro on GB300 NVL72: self-hosted cost vs. the official API"
+  },
+  {
+   "type": "p",
+   "en": "Go costs $10 a month and maxes out at $60 of K3.1 Pro at list price. For a user who maxes out, the cost is 60 times 13%, nearly $8, against $10 of revenue, so it still makes two dollars. I have no direct number for average utilization. If I reuse the 60% estimated from dax’s post, the average user burns $36 at list price, which costs nearly $5, and assuming another 30% goes to revenue share, a bit over two dollars of the $10 is left.",
+   "zh": "Go月费10美元，用满能用60美元标价的K3.1 Pro。用满的人，成本是60乘13%，将近8美元，收10美元，还能赚两块。平均利用率我没有直接的数，如果还是按前面从dax那条推估出来的六成来算，平均每人用掉的就是36美元标价，成本将近5美元，假设再交三成分成，10美元里还能剩下两块多。"
+  },
+  {
+   "type": "figure",
+   "src": "/research/kimi-compute-mountain/kimi-opencode-go-ten-dollars-logos.webp",
+   "width": 2100,
+   "height": 1120,
+   "alt": "Where OpenCode Go’s $10 a month goes"
+  },
+  {
+   "type": "p",
+   "en": "This is really a structural difference. OpenCode has more than thirty models on hand, and when one is idle the cards go run another, so it can cost its compute at close to full load. Kimi’s cards can only run its own models. When they are idle the most it can do is move them to training and offline jobs, which leaves far less room to shuffle, and it has to absorb most of the day-night peaks and troughs itself. So for the same K3.1 Pro, it is no surprise that OpenCode dares to give $60 of quota for $10, which is 6×, while Kimi itself gives only 4.5×.",
+   "zh": "这其实是一个结构性的差别。OpenCode手上有三十多个模型，哪个没人用，卡就去跑别的，所以可以按接近跑满来算成本。Kimi的卡只能跑自家的模型，闲的时候顶多拿去跑训练和离线任务，腾挪的余地小得多，白天晚上的峰谷基本要自己扛。所以同一个K3.1 Pro，OpenCode的10美元敢给60美元的额度，是6倍，Kimi自己只给4.5倍，也就不奇怪了。"
+  },
+  {
+   "type": "p",
+   "en": "So, back to the title. Where things stand: Kimi’s API has a price advantage overseas and its subscription doesn’t. The new plans’ leverage is only 1/13 of Claude Max’s, which is poor value.",
+   "zh": "所以回到题目。现状是Kimi的API放到海外有价格优势，订阅没有，新套餐的杠杆只有Claude Max的1/13，性价比很低。"
+  },
+  {
+   "type": "p",
+   "en": "Looking ahead, whether the leverage can go up depends first on cards and second on the inference stack. With enough cards, the extra tokens a subscription burns are no longer API sales forgone. Take the inference stack from 20% of the ceiling to 50%, and the same serving of tokens costs less than half as much in cards.",
+   "zh": "往后看，杠杆能不能给上去，一看卡，二看推理栈。卡够了，订阅多用掉的token就不再是少卖出去的API。推理栈从上限的两成做到五成，同样一份token花在卡上的钱能少一半多。"
+  }
+ ],
+ "cover": "/research/kimi-compute-mountain/kimi-settling-on-compute-mountain.webp"
+}

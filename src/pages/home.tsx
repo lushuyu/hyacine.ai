@@ -10,8 +10,8 @@ const descriptions = {
     en: 'Your chosen LLM turns Outlook mail and calendar events into one structured email digest each morning. Open source and self-hostable.',
   },
   bench: {
-    zh: <>研究大语言模型的能力<span>与评测方法，</span>MaxxBench、DeepSWE 的<span>实验结果</span>持续公开。</>,
-    en: 'Research on what LLMs can do and how to measure it. Results from MaxxBench and DeepSWE runs are published as they come in.',
+    zh: <>研究大语言模型的<span>能力与代价：</span>在 MaxxBench、DeepSWE 上<span>实测模型，</span>也从公开数据推算<span>推理的成本、</span><span>定价与算力。</span></>,
+    en: 'Research on what LLMs can do and what they cost: models run on MaxxBench and DeepSWE, and the cost, pricing and compute of inference worked out from public data.',
   },
   cerydra: {
     zh: <>金融私域 Agent：在社群里<span>解答问题、</span><span>记住讨论、</span><span>查找资料，</span><span>可选只读的</span><span>美股信息。</span><span>每个客户</span>独立部署。</>,
