@@ -102,7 +102,8 @@ type Breakdown = Partial<Estimate> & {
 }
 type Metrics = Record<string, number | null>
 // How far the runs have got: per `<config>@<tier>/<family>`, tasks finished out of planned.
-type Progress = { updated?: string; runs?: Record<string, { done?: number; planned?: number }> }
+type Count = { done?: number; planned?: number }
+type Progress = { updated?: string; stages?: Record<string, Count>; runs?: Record<string, Count> }
 // Tokens, speed and cost at the model's public API price, per `<config>@<tier>` and in total.
 type Spend = {
   attempts?: number
@@ -165,7 +166,9 @@ function dimensions(data: Results) {
       }
     }
   }
-  return { families: [...families], tiers: [...tiers].sort((a, b) => a - b) }
+  // Known families keep one order whatever order the file lists them in.
+  const order = (family: string) => { const i = ['tbsci', 'sab'].indexOf(family); return i < 0 ? 99 : i }
+  return { families: [...families].sort((a, b) => order(a) - order(b)), tiers: [...tiers].sort((a, b) => a - b) }
 }
 
 function count(value?: number) {
@@ -192,7 +195,15 @@ function readProgress(progress: Progress | undefined, families: string[]) {
   const cells = rows.flatMap(({ cells }) => cells.filter((cell) => cell !== undefined))
   const total = cells.reduce((sum, { done, planned }) => ({ done: sum.done + done, planned: sum.planned + planned }), { done: 0, planned: 0 })
   const updated = progress?.updated && !Number.isNaN(Date.parse(progress.updated)) ? new Date(progress.updated) : undefined
-  return { rows, total, updated }
+  // The steps before the test runs: calibrating the budget, then picking each family's baseline.
+  const steps = ['calibrate', 'dev']
+  const stages = Object.entries(progress?.stages ?? {}).flatMap(([key, stage]) => {
+    const planned = count(stage?.planned)
+    return planned ? [{ key, done: Math.min(count(stage?.done) ?? 0, planned), planned }] : []
+  })
+  const rank = (key: string) => { const i = steps.indexOf(key); return i < 0 ? 99 : i }
+  stages.sort((a, b) => rank(a.key) - rank(b.key))
+  return { rows, total, updated, stages }
 }
 
 function readSpend(spend?: Spend) {
@@ -271,17 +282,120 @@ const placeholder = readResults({
   families: { tbsci: 'Terminal-Bench-Science 0.1', sab: 'ScienceAgentBench' },
   models: { '—': {} },
 })
-let request: Promise<typeof placeholder> | undefined
+// Live data comes from the bench service, as on the benchmark pages: the small
+// live payload every second, the full snapshot every few seconds, both cached
+// briefly in front of the service. The file shipped with the site is the fallback.
+const SERVICE = 'https://bench.hyacine.ai/api/hatb/'
+const STATIC = '/research/hatb/hati.json'
+// How often to ask, in seconds. The service says how often in each answer
+// ("poll"); these are only the defaults for when it does not.
+const poll = { live: 1, snapshot: 5 }
+const seconds = (value: unknown, min: number, max: number) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined
+function hint(raw: unknown) {
+  const p = (raw as { poll?: { live?: unknown; snapshot?: unknown } } | null)?.poll
+  poll.live = seconds(p?.live, 0.5, 300) ?? poll.live
+  poll.snapshot = seconds(p?.snapshot, 1, 3600) ?? poll.snapshot
+}
 
-export function useHatb() {
-  const [data, setData] = useState(placeholder)
+export type Running = { config: string; tier?: number; family?: string; task?: string; started?: number; steps?: number; cost?: number }
+export type Live = {
+  now?: number
+  stale?: boolean
+  speed?: { tps?: number; active?: number; series?: [number, number][] }
+  cost?: { usd?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number } }
+  running?: Running[]
+}
+
+async function json(url: string, timeout: number) {
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), timeout)
+  try {
+    const response = await fetch(url, { signal: abort.signal, cache: 'no-store' })
+    if (!response.ok) throw response.status
+    return await response.json()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function snapshot(fallback: boolean) {
+  try {
+    const raw = await json(SERVICE + 'snapshot', 5_000)
+    hint(raw)
+    const result = readResults(raw)
+    if (result.models.length) return result
+  } catch { /* fall through */ }
+  if (!fallback) return undefined
+  try {
+    const result = readResults(await json(STATIC, 10_000))
+    if (result.models.length) return result
+  } catch { /* fall through */ }
+  return placeholder
+}
+
+type State = { data: typeof placeholder; live?: Live; connected: boolean }
+let state: State = { data: placeholder, connected: false }
+const listeners = new Set<(state: State) => void>()
+let running = false
+let watchers = 0
+
+const publish = (next: Partial<State>) => {
+  state = { ...state, ...next }
+  for (const listener of listeners) listener(state)
+}
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// One loop for the whole page, however many parts read it; it idles while the tab is hidden.
+async function loop() {
+  if (running) return
+  running = true
+  publish({ data: (await snapshot(true)) ?? placeholder })
+  let last = Date.now()
+  // When the service does not answer, ask less and less often, up to once a minute.
+  let backoff = 1
+  while (listeners.size) {
+    const started = Date.now()
+    // Hidden tabs ask nothing; without a live view (the index entry) only the snapshot.
+    if (document.hidden) {
+      await sleep(1_000)
+      continue
+    }
+    if (started - last >= poll.snapshot * 1000 || !watchers) {
+      if (!watchers && started - last < Math.max(30, poll.snapshot) * 1000) {
+        await sleep(1_000)
+        continue
+      }
+      last = started
+      const data = await snapshot(false)
+      if (data) publish({ data })
+    } else {
+      try {
+        const raw = await json(SERVICE + 'live', 4_000)
+        hint(raw)
+        publish({ live: raw as Live, connected: true })
+        backoff = 1
+      } catch {
+        publish({ connected: false })
+        backoff = Math.min(backoff * 2, 60 / poll.live)
+      }
+    }
+    await sleep(Math.max(0, poll.live * backoff * 1000 - (Date.now() - started)))
+  }
+  running = false
+}
+
+export function useHatb(live = false) {
+  const [current, setCurrent] = useState(state)
   useEffect(() => {
-    request ??= fetch('/research/hatb/hati.json')
-      .then((response) => response.ok ? response.json() : Promise.reject(response.status))
-      .then(readResults)
-      .then((result) => result.models.length ? result : placeholder)
-      .catch(() => placeholder)
-    request.then(setData)
-  }, [])
-  return { ...data, placeholder: data === placeholder }
+    listeners.add(setCurrent)
+    if (live) watchers++
+    setCurrent(state)
+    loop()
+    return () => {
+      listeners.delete(setCurrent)
+      if (live) watchers--
+    }
+  }, [live])
+  return { ...current.data, live: current.live, connected: current.connected, placeholder: current.data === placeholder }
 }
