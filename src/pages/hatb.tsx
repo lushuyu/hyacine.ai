@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useLanguage, type Language } from '@/lib/language'
-import { configs, labels, setups, teams, useHatb, type Config, type Gains, type Panel } from '@/site/hatb-data'
+import { configs, labels, setups, teams, useHatb, type Live, type Config, type Gains, type Panel } from '@/site/hatb-data'
 import { extent, signed, Whisker } from '@/site/hatb-forest'
 import { Arrow } from '@/site/marks'
 import { Shell } from '@/site/shell'
@@ -9,7 +9,7 @@ import { Shell } from '@/site/shell'
 export function HatbPage() {
   const [lang, setLang] = useLanguage()
   const zh = lang === 'zh'
-  const { models, sample, tasks, tiers, placeholder } = useHatb()
+  const { models, sample, tasks, tiers, placeholder, live, connected } = useHatb(true)
   const [selection, setSelection] = useState('')
   const model = models.find(({ id }) => id === selection) ?? models[0]
   const { panels, pooled, divisibility, progress, usage } = model
@@ -83,7 +83,7 @@ export function HatbPage() {
 
         <Setups lang={lang} />
 
-        {progress.rows.length > 0 && <Runs progress={progress} panels={panels} lang={lang} />}
+        {(progress.rows.length > 0 || live) && <Runs progress={progress} panels={panels} lang={lang} live={live} connected={connected} />}
 
         {(usage.total || usage.rows.length > 0) && <UsageSection usage={usage} lang={lang} />}
       </div>
@@ -276,7 +276,7 @@ function stamp(date: Date) {
 type Progress = ReturnType<typeof useHatb>['models'][number]['progress']
 
 // Tasks finished out of planned, per configuration, budget tier and family.
-function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[]; lang: Language }) {
+function Runs({ progress, panels, lang, live, connected }: { progress: Progress; panels: Panel[]; lang: Language; live?: Live; connected: boolean }) {
   const zh = lang === 'zh'
   const { rows, total, updated, stages } = progress
   const share = (done: number, planned: number) => (planned ? (100 * done) / planned : 0)
@@ -296,6 +296,7 @@ function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[];
           {updated && <> · {zh ? '更新于' : 'Updated'} <time dateTime={updated.toISOString()}>{stamp(updated)}</time></>}
         </span>
       </div>
+      {live && <LiveView live={live} connected={connected} lang={lang} panels={panels} />}
       <div className="hatb-total" role="progressbar" aria-label={zh ? '总进度' : 'Overall progress'}
         aria-valuemin={0} aria-valuemax={total.planned} aria-valuenow={total.done}>
         <i style={{ width: share(total.done, total.planned) + '%' }} />
@@ -508,5 +509,82 @@ function Setups({ lang }: { lang: Language }) {
         })}
       </dl>
     </section>
+  )
+}
+
+const clock = (epoch: number) => {
+  const d = new Date(epoch * 1000)
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+}
+
+// Speed, spend and the attempts under way, as the benchmark pages show them live.
+function LiveView({ live, connected, lang, panels }: { live: Live; connected: boolean; lang: Language; panels: Panel[] }) {
+  const zh = lang === 'zh'
+  const now = live.now ?? Date.now() / 1000
+  const series = (live.speed?.series ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v) && v >= 0)
+  const top = Math.max(1, ...series.map(([, v]) => v))
+  const step = 10 ** Math.floor(Math.log10(top))
+  const ceiling = Math.ceil(top / step) * step
+  const start = series[0]?.[0] ?? now - 1800
+  const span = Math.max(60, now - start)
+  const x = (t: number) => ((t - start) / span) * 100
+  const y = (v: number) => 100 - (v / ceiling) * 100
+  const path = series.map(([t, v], i) => (i ? 'L' : 'M') + x(t).toFixed(2) + ' ' + y(v).toFixed(2)).join(' ')
+  const ticks = [0, 1, 2].map((i) => start + (span * i) / 2)
+  const tps = live.speed?.tps
+  const active = live.speed?.active ?? 0
+  const familyName = (key?: string) => panels.find((p) => p.key === key)?.name ?? key ?? '—'
+  const rows = (live.running ?? []).filter((r) => r && typeof r.config === 'string')
+    .sort((a, b) => (a.started ?? 0) - (b.started ?? 0))
+  return (
+    <div className="hatb-live" data-stale={live.stale || !connected ? '' : undefined}>
+      <div className="hatb-live-speed">
+        <div className="hatb-live-head">
+          <span>{zh ? '输出 TPS' : 'Output TPS'}</span>
+          <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data')
+            : zh ? `${active} 个请求正在生成` : `${active} request${active === 1 ? '' : 's'} generating`}</small>
+        </div>
+        <b>{tps === undefined || !Number.isFinite(tps) ? '—' : Math.round(tps).toLocaleString('en-US')}<small>tok/s</small></b>
+        <div className="hatb-live-chart">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" x2="100" y1="100" y2="100" stroke="var(--rule)" vectorEffect="non-scaling-stroke" />
+            {path && <path d={path} fill="none" stroke="var(--violet)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />}
+          </svg>
+          <div className="hatb-live-y"><span>{ceiling.toLocaleString('en-US')}</span><span>0</span></div>
+          <div className="hatb-live-x">{ticks.map((t) => <span key={t}>{clock(t)}</span>)}</div>
+        </div>
+      </div>
+      <div className="hatb-live-cost">
+        <span>{zh ? '已花费' : 'Spent so far'}</span>
+        <b>{money(live.cost?.usd)}<small>USD</small></b>
+        <small>{zh ? '按公开价格估算' : 'At the public list price'}</small>
+      </div>
+      <div className="hatb-live-runs">
+        <div className="hatb-live-head">
+          <span>{zh ? '运行中的尝试' : 'Attempts running'}</span>
+          <small>{rows.length}</small>
+        </div>
+        {rows.length ? (
+          <table className="hatb-usage hatb-running">
+            <thead><tr>{(zh ? ['配置', '任务集', '题目', '用时', '步数', '花费'] : ['Configuration', 'Family', 'Task', 'Time', 'Steps', 'Cost']).map((h) => <th scope="col" key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {rows.map((r, i) => {
+                const code = r.config as Config
+                return (
+                  <tr key={(r.task ?? '') + r.config + i}>
+                    <th scope="row">{labels[code]?.[lang] ?? r.config}{r.tier !== undefined && <small>{r.tier}B</small>}</th>
+                    <td>{familyName(r.family)}</td>
+                    <td className="hatb-task">{r.task ?? '—'}</td>
+                    <td>{r.started ? duration(now - r.started) : '—'}</td>
+                    <td>{r.steps ?? '—'}</td>
+                    <td>{money(r.cost)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        ) : <p className="hatb-live-empty">{zh ? '暂无运行中的尝试' : 'Nothing running right now'}</p>}
+      </div>
+    </div>
   )
 }

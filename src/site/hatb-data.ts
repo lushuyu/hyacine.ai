@@ -282,55 +282,116 @@ const placeholder = readResults({
   families: { tbsci: 'Terminal-Bench-Science 0.1', sab: 'ScienceAgentBench' },
   models: { '—': {} },
 })
-// The live copy comes from the bench service and changes while runs go on; the
-// file shipped with the site is the fallback when that service cannot be reached.
-const LIVE = 'https://bench.hyacine.ai/api/hatb'
+// Live data comes from the bench service, as on the benchmark pages: the small
+// live payload every second, the full snapshot every few seconds, both cached
+// briefly in front of the service. The file shipped with the site is the fallback.
+const SERVICE = 'https://bench.hyacine.ai/api/hatb/'
 const STATIC = '/research/hatb/hati.json'
-const REFRESH = 120_000
+// How often to ask, in seconds. The service says how often in each answer
+// ("poll"); these are only the defaults for when it does not.
+const poll = { live: 1, snapshot: 5 }
+const seconds = (value: unknown, min: number, max: number) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined
+function hint(raw: unknown) {
+  const p = (raw as { poll?: { live?: unknown; snapshot?: unknown } } | null)?.poll
+  poll.live = seconds(p?.live, 0.5, 300) ?? poll.live
+  poll.snapshot = seconds(p?.snapshot, 1, 3600) ?? poll.snapshot
+}
 
-async function load(url: string, timeout: number) {
+export type Running = { config: string; tier?: number; family?: string; task?: string; started?: number; steps?: number; cost?: number }
+export type Live = {
+  now?: number
+  stale?: boolean
+  speed?: { tps?: number; active?: number; series?: [number, number][] }
+  cost?: { usd?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number } }
+  running?: Running[]
+}
+
+async function json(url: string, timeout: number) {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), timeout)
   try {
-    const response = await fetch(url, { signal: abort.signal, cache: 'no-cache' })
+    const response = await fetch(url, { signal: abort.signal, cache: 'no-store' })
     if (!response.ok) throw response.status
-    const result = readResults(await response.json())
-    if (!result.models.length) throw 'empty'
-    return result
+    return await response.json()
   } finally {
     clearTimeout(timer)
   }
 }
 
-const fetchResults = () => load(LIVE, 5_000)
-  .catch(() => load(STATIC, 10_000))
-  .catch(() => placeholder)
-
-let request: Promise<typeof placeholder> | undefined
-const listeners = new Set<(data: typeof placeholder) => void>()
-let timer: ReturnType<typeof setInterval> | undefined
-
-// One request and one refresh timer for the whole page, however many parts read it.
-function refresh() {
-  if (document.visibilityState !== 'visible') return
-  fetchResults().then((result) => {
-    if (result === placeholder) return
-    request = Promise.resolve(result)
-    for (const listener of listeners) listener(result)
-  })
+async function snapshot(fallback: boolean) {
+  try {
+    const raw = await json(SERVICE + 'snapshot', 5_000)
+    hint(raw)
+    const result = readResults(raw)
+    if (result.models.length) return result
+  } catch { /* fall through */ }
+  if (!fallback) return undefined
+  try {
+    const result = readResults(await json(STATIC, 10_000))
+    if (result.models.length) return result
+  } catch { /* fall through */ }
+  return placeholder
 }
 
-export function useHatb() {
-  const [data, setData] = useState(placeholder)
-  useEffect(() => {
-    request ??= fetchResults()
-    request.then(setData)
-    listeners.add(setData)
-    timer ??= setInterval(refresh, REFRESH)
-    return () => {
-      listeners.delete(setData)
-      if (!listeners.size && timer) { clearInterval(timer); timer = undefined }
+type State = { data: typeof placeholder; live?: Live; connected: boolean }
+let state: State = { data: placeholder, connected: false }
+const listeners = new Set<(state: State) => void>()
+let running = false
+let watchers = 0
+
+const publish = (next: Partial<State>) => {
+  state = { ...state, ...next }
+  for (const listener of listeners) listener(state)
+}
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// One loop for the whole page, however many parts read it; it idles while the tab is hidden.
+async function loop() {
+  if (running) return
+  running = true
+  publish({ data: (await snapshot(true)) ?? placeholder })
+  let last = Date.now()
+  while (listeners.size) {
+    const started = Date.now()
+    // Hidden tabs ask nothing; without a live view (the index entry) only the snapshot.
+    if (document.hidden) {
+      await sleep(1_000)
+      continue
     }
-  }, [])
-  return { ...data, placeholder: data === placeholder }
+    if (started - last >= poll.snapshot * 1000 || !watchers) {
+      if (!watchers && started - last < Math.max(30, poll.snapshot) * 1000) {
+        await sleep(1_000)
+        continue
+      }
+      last = started
+      const data = await snapshot(false)
+      if (data) publish({ data })
+    } else {
+      try {
+        const raw = await json(SERVICE + 'live', 4_000)
+        hint(raw)
+        publish({ live: raw as Live, connected: true })
+      } catch {
+        publish({ connected: false })
+      }
+    }
+    await sleep(Math.max(0, poll.live * 1000 - (Date.now() - started)))
+  }
+  running = false
+}
+
+export function useHatb(live = false) {
+  const [current, setCurrent] = useState(state)
+  useEffect(() => {
+    listeners.add(setCurrent)
+    if (live) watchers++
+    setCurrent(state)
+    loop()
+    return () => {
+      listeners.delete(setCurrent)
+      if (live) watchers--
+    }
+  }, [live])
+  return { ...current.data, live: current.live, connected: current.connected, placeholder: current.data === placeholder }
 }
