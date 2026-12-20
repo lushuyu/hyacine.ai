@@ -490,7 +490,10 @@ footer nav { font-size: 14px; gap: 26px; }
 .hatb[data-placeholder] .hatb-title::after { content: ""; width: 144px; height: 19px; }
 .hatb[data-placeholder] .hatb-facts span:first-child { min-width: 106px; }
 .hatb-models { margin-top: 16px; overflow-x: auto; padding-block: 3px; }
-.hatb .index { margin-top: 64px; }
+.hatb .index { margin-top: 64px; scroll-margin-top: 24px; }
+.hatb .sectioned { margin-top: 8px; }
+.hatb .sectioned .section-nav { padding-top: 34px; }
+.hatb-about { scroll-margin-top: 24px; }
 .hatb-heading { justify-content: space-between; margin-bottom: 18px; }
 .hatb-heading h2 { margin: 0; }
 .hatb-heading span { font-size: 13px; color: var(--muted); }

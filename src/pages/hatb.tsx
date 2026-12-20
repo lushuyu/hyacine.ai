@@ -4,6 +4,7 @@ import { useLanguage, type Language } from '@/lib/language'
 import { configs, labels, setups, teams, useHatb, type Live, type Config, type Costs, type Gains, type Panel, type Point } from '@/site/hatb-data'
 import { extent, signed, Whisker } from '@/site/hatb-forest'
 import { Arrow } from '@/site/marks'
+import { SectionNav, useSection } from '@/site/section-nav'
 import { Shell } from '@/site/shell'
 
 export function HatbPage() {
@@ -17,6 +18,19 @@ export function HatbPage() {
   const columns = [...panels.map(({ name, gains }) => ({ name, gains })), { name: zh ? '全部' : 'All', gains: pooled }]
   const views = [...panels, { ...all, name: zh ? '全部' : 'All' }]
   const shown = views.find(({ key }) => key === view) ?? views.at(-1)!
+  const hasDivisibility = divisibility.some(({ gains }) => gains.some(Boolean))
+  const hasRuns = progress.rows.length > 0 || !!live
+  const hasUsage = !!usage.total || usage.rows.length > 0
+  const sections = [
+    { id: 'about', zh: 'HATI 是什么', en: 'What HATI is' },
+    { id: 'families', zh: '各任务集的 HATI', en: 'HATI by family' },
+    { id: 'cost', zh: '通过率与费用', en: 'Pass rate and cost' },
+    ...(hasDivisibility ? [{ id: 'divisibility', zh: '按可拆分性', en: 'By divisibility' }] : []),
+    { id: 'setups', zh: '八种配置', en: 'Configurations' },
+    ...(hasRuns ? [{ id: 'progress', zh: '运行进度', en: 'Progress' }] : []),
+    ...(hasUsage ? [{ id: 'usage', zh: '用量与费用', en: 'Usage and cost' }] : []),
+  ]
+  const current = useSection(sections.map(({ id }) => id))
 
   return (
     <Shell lang={lang} setLang={setLang} current="bench">
@@ -44,11 +58,14 @@ export function HatbPage() {
           )}
         </header>
 
+        <div className="sectioned">
+        <SectionNav sections={sections} current={current} lang={lang} />
+        <div>
         <About lang={lang} />
 
         <Forest title={zh ? '各任务集的 HATI' : 'HATI by task family'} anchor="families" columns={columns} costs={all.costs} lang={lang} />
 
-        <section className="index" data-anchor="cost">
+        <section className="index" id="cost" data-anchor="cost">
           <div className="hatb-heading">
             <h2>{zh ? '通过率与每题费用' : 'Pass rate vs. cost per task'}</h2>
             <span>{zh ? '每次尝试的平均费用（对数刻度）· 通过率' : 'Mean cost per attempt (log scale) · Pass rate'}</span>
@@ -64,16 +81,18 @@ export function HatbPage() {
           </ul>
         </section>
 
-        {divisibility.some(({ gains }) => gains.some(Boolean)) && (
+        {hasDivisibility && (
           <Forest title={zh ? '按可拆分性分组的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
             columns={divisibility.map(({ key, gains }) => ({ name: labels[key][lang], gains }))} />
         )}
 
         <Setups lang={lang} />
 
-        {(progress.rows.length > 0 || live) && <Runs progress={progress} panels={panels} lang={lang} live={live} connected={connected} />}
+        {hasRuns && <Runs progress={progress} panels={panels} lang={lang} live={live} connected={connected} />}
 
-        {(usage.total || usage.rows.length > 0) && <UsageSection usage={usage} lang={lang} />}
+        {hasUsage && <UsageSection usage={usage} lang={lang} />}
+        </div>
+        </div>
       </div>
     </Shell>
   )
@@ -104,10 +123,10 @@ function Forest({ title, anchor, columns, costs, lang }: {
     return (i < 0 ? '−' : i > 0 ? '+' : '') + magnitude
   })
   return (
-    <section className="index" data-anchor={anchor}>
+    <section className="index" id={anchor} data-anchor={anchor}>
       <div className="hatb-heading">
         <h2>{title}</h2>
-        <span>HATI (pp) · 95% CI {values.some((v) => v?.p_holm != null) && <b>● Holm p &lt; 0.05</b>}</span>
+        <span>HATI (pp) · 95% CI · {zh ? '越高越好' : 'Higher is better'} {values.some((v) => v?.p_holm != null) && <b>● Holm p &lt; 0.05</b>}</span>
       </div>
       <table aria-label={title}>
         <thead>
@@ -272,7 +291,7 @@ function Runs({ progress, panels, lang, live, connected }: { progress: Progress;
   const { rows, total, updated } = progress
   const share = (done: number, planned: number) => (planned ? (100 * done) / planned : 0)
   return (
-    <section className="index" data-anchor="progress">
+    <section className="index" id="progress" data-anchor="progress">
       <div className="hatb-heading">
         <h2>{zh ? '运行进度' : 'Run progress'}</h2>
         <span>
@@ -347,7 +366,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
     ? ['配置', '尝试', '通过率', 'token', '输出 TPS', '中位用时', '费用', '每次尝试', '每解出一题']
     : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Output TPS', 'Median time', 'Cost', 'Per attempt', 'Per solve']
   return (
-    <section className="index" data-anchor="usage">
+    <section className="index" id="usage" data-anchor="usage">
       <div className="hatb-heading">
         <h2>{zh ? '用量与费用' : 'Usage and cost'}</h2>
         <span>{zh ? 'API 费用估算' : 'Estimated API cost'}</span>
@@ -428,7 +447,7 @@ function About({ lang }: { lang: Language }) {
     <>With several team shapes compared at once, some would look significant by chance, so p-values are Holm-corrected: the All column treats the 6 team shapes as one family of 6 tests, the per-family columns 6 shapes × 2 families as one family of 12. A filled dot is p &lt; 0.05 after correction, a hollow one is not.</>,
   ]
   return (
-    <section className="hatb-about" data-anchor="about">
+    <section className="hatb-about" id="about" data-anchor="about">
       <p className="hatb-about-name"><b>HATI</b><span lang="en">Hyacine Agent Team Index</span></p>
       <p className="hatb-about-lede">
         {zh ? <>同一个模型、不设 token 上限，智能体团队比<b>单干</b>平均多解出百分之几的任务。正数是团队更强，0 是打平。旁边列出每题费用，看这份增益花了单干几倍的钱。</>
@@ -447,7 +466,7 @@ function About({ lang }: { lang: Language }) {
 function Setups({ lang }: { lang: Language }) {
   const zh = lang === 'zh'
   return (
-    <section className="index hatb-setups" data-anchor="setups">
+    <section className="index hatb-setups" id="setups" data-anchor="setups">
       <div className="hatb-heading">
         <h2>{zh ? '八种配置' : 'The eight configurations'}</h2>
       </div>
