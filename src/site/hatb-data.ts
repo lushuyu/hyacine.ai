@@ -282,17 +282,55 @@ const placeholder = readResults({
   families: { tbsci: 'Terminal-Bench-Science 0.1', sab: 'ScienceAgentBench' },
   models: { '—': {} },
 })
+// The live copy comes from the bench service and changes while runs go on; the
+// file shipped with the site is the fallback when that service cannot be reached.
+const LIVE = 'https://bench.hyacine.ai/api/hatb'
+const STATIC = '/research/hatb/hati.json'
+const REFRESH = 120_000
+
+async function load(url: string, timeout: number) {
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), timeout)
+  try {
+    const response = await fetch(url, { signal: abort.signal, cache: 'no-cache' })
+    if (!response.ok) throw response.status
+    const result = readResults(await response.json())
+    if (!result.models.length) throw 'empty'
+    return result
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const fetchResults = () => load(LIVE, 5_000)
+  .catch(() => load(STATIC, 10_000))
+  .catch(() => placeholder)
+
 let request: Promise<typeof placeholder> | undefined
+const listeners = new Set<(data: typeof placeholder) => void>()
+let timer: ReturnType<typeof setInterval> | undefined
+
+// One request and one refresh timer for the whole page, however many parts read it.
+function refresh() {
+  if (document.visibilityState !== 'visible') return
+  fetchResults().then((result) => {
+    if (result === placeholder) return
+    request = Promise.resolve(result)
+    for (const listener of listeners) listener(result)
+  })
+}
 
 export function useHatb() {
   const [data, setData] = useState(placeholder)
   useEffect(() => {
-    request ??= fetch('/research/hatb/hati.json')
-      .then((response) => response.ok ? response.json() : Promise.reject(response.status))
-      .then(readResults)
-      .then((result) => result.models.length ? result : placeholder)
-      .catch(() => placeholder)
+    request ??= fetchResults()
     request.then(setData)
+    listeners.add(setData)
+    timer ??= setInterval(refresh, REFRESH)
+    return () => {
+      listeners.delete(setData)
+      if (!listeners.size && timer) { clearInterval(timer); timer = undefined }
+    }
   }, [])
   return { ...data, placeholder: data === placeholder }
 }
