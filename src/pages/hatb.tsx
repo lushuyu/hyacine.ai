@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useLanguage, type Language } from '@/lib/language'
-import { configs, labels, teams, useHatb, type Config, type Gains, type Panel } from '@/site/hatb-data'
+import { configs, labels, setups, teams, useHatb, type Config, type Gains, type Panel } from '@/site/hatb-data'
 import { extent, signed, Whisker } from '@/site/hatb-forest'
 import { Arrow } from '@/site/marks'
 import { Shell } from '@/site/shell'
@@ -76,10 +76,12 @@ export function HatbPage() {
           <Costs panels={panels} lang={lang} />
         </section>
 
-        {(placeholder || divisibility.some(({ gains }) => gains.some(Boolean))) && (
+        {divisibility.some(({ gains }) => gains.some(Boolean)) && (
           <Forest title={zh ? '按可拆分性分组的增益' : 'Gain by divisibility'} anchor="divisibility" lang={lang}
             columns={divisibility.map(({ key, gains }) => ({ name: labels[key][lang], gains }))} />
         )}
+
+        <Setups lang={lang} />
 
         {progress.rows.length > 0 && <Runs progress={progress} panels={panels} lang={lang} />}
 
@@ -97,7 +99,7 @@ function FamilyName({ name }: { name: string }) {
 }
 
 function RowLabel({ code, lang }: { code: Config; lang: Language }) {
-  return <th scope="row">{labels[code][lang]}</th>
+  return <th scope="row">{labels[code][lang]}<span className="hatb-basis">{setups[code].basis[lang]}</span></th>
 }
 
 function Forest({ title, anchor, columns, lang }: {
@@ -417,20 +419,20 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
 function About({ lang }: { lang: Language }) {
   const zh = lang === 'zh'
   const facts = zh
-    ? ['单位：百分点（pp）', '对照：同模型最强的单干方式', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
-    : ['Unit: percentage points (pp)', 'Baseline: the best solo setup, same model', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
+    ? ['单位：百分点（pp）', '对照：在开发题上选出的较强单干方式', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
+    : ['Unit: percentage points (pp)', 'Baseline: the stronger solo setup, chosen on held-out tasks', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
   const steps = zh ? [
-    <>每种团队形式和两种单干方式（<b>单干</b>、<b>单干多次择优</b>）用同一个模型，在同样的总 token 预算下做同一批任务，每题跑多次。</>,
-    <>每个任务集取两种单干方式里通过率更高的一个作对照，表头的「对照」写的就是它。团队不和更弱的单干比。</>,
-    <>HATI = 团队通过率 − 对照通过率，按题配对相减后取平均，单位是百分点。+5 表示每 100 题多解出 5 题；0 表示打平，负数表示团队反而更差。「全部」一列把各任务集合在一起算。</>,
-    <>置信区间：按题成对重抽样（配对 bootstrap），取 95% 区间。区间跨过 0，就说明还分不出高下。</>,
-    <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值经过 Holm 校正；校正后 p &lt; 0.05 的画成实心点，否则是空心点。</>,
+    <>所有配置用同一个模型、同一批题，在同一预算档下比较。预算分 0.5B、1B、2B 三档：<b>单干多次择优</b>和<b>中心派活</b>三档都跑，其余只跑 1B。每种配置每题至少跑 2 次。</>,
+    <>对照不在测试题上选。先在另一组开发题上（每个任务集 6 道，1B 档）比较<b>单干</b>和<b>单干多次择优</b>，通过率高的就是这个任务集的对照，持平取单干；表头的「对照」写的就是它。0.5B 和 2B 两档没有单干，对照固定是单干多次择优。测试题只用来算 HATI。</>,
+    <>通过率：每题先对几次尝试取平均，再对题取平均。HATI = 团队通过率 − 同档对照通过率，按题配对；跑了几档就再对各档取平均；单位是百分点。+5 表示每 100 题多解出 5 题。「全部」一列是两个任务集等权平均，不是把题混在一起算。</>,
+    <>置信区间：配对 bootstrap 重抽 10,000 次。每个任务集内有放回地重抽题，每题内再重抽尝试，团队和对照用同一组题；取 2.5% 和 97.5% 分位作 95% 区间。p 值是双侧的，由重抽结果落在 0 两侧的比例得出。</>,
+    <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值做了 Holm 校正：「全部」一列把 6 种团队形式算作一组 6 个检验，各任务集的列把 6 种形式 × 2 个任务集算作一组 12 个检验。校正后 p &lt; 0.05 画成实心点，否则是空心点。</>,
   ] : [
-    <>Every team shape and both solo setups (<b>Solo</b> and <b>Solo, best of several</b>) use the same model, the same total token budget and the same tasks, with several attempts per task.</>,
-    <>In each task family, whichever solo setup passes more tasks is the baseline, named under the family in each table. Teams are never measured against the weaker one.</>,
-    <>HATI = team pass rate − baseline pass rate, paired task by task and averaged, in percentage points. +5 means 5 more tasks solved per 100; 0 is a tie, and below 0 the team does worse. The All column pools the families.</>,
-    <>The interval is a 95% interval from a paired bootstrap over tasks. An interval that crosses 0 means the difference is not yet settled.</>,
-    <>With several team shapes compared at once, some would look significant by chance, so p-values are Holm-corrected; a filled dot is p &lt; 0.05 after correction, a hollow one is not.</>,
+    <>Every configuration uses the same model and the same tasks, compared at the same budget tier. There are three tiers, 0.5B, 1B and 2B: <b>Solo, best of several</b> and <b>Lead and workers</b> run at all three, the rest at 1B only. Each configuration makes at least 2 attempts per task.</>,
+    <>The baseline is not chosen on the test tasks. On a separate set of development tasks (6 per family, at 1B), <b>Solo</b> and <b>Solo, best of several</b> are compared, and the one that passes more becomes that family's baseline, Solo on a tie; it is named under the family in each table. Solo only runs at 1B, so at 0.5B and 2B the baseline is always Solo, best of several. The test tasks are used only for HATI.</>,
+    <>A pass rate averages each task's attempts, then the tasks. HATI = team pass rate − baseline pass rate at the same tier, paired task by task, averaged over the tiers the shape ran, in percentage points. +5 means 5 more tasks solved per 100. The All column weights the two families equally; it does not pool their tasks.</>,
+    <>The interval comes from a paired bootstrap with 10,000 resamples: tasks are drawn with replacement within each family, then attempts within each task, the same tasks for team and baseline; the 2.5th and 97.5th percentiles make the 95% interval. p-values are two-sided, from the share of resamples on either side of 0.</>,
+    <>With several team shapes compared at once, some would look significant by chance, so p-values are Holm-corrected: the All column treats the 6 team shapes as one family of 6 tests, the per-family columns 6 shapes × 2 families as one family of 12. A filled dot is p &lt; 0.05 after correction, a hollow one is not.</>,
   ]
   return (
     <section className="hatb-about" data-anchor="about">
@@ -444,6 +446,42 @@ function About({ lang }: { lang: Language }) {
         <summary>{zh ? '怎么算的' : 'How it is worked out'}</summary>
         <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
       </details>
+    </section>
+  )
+}
+
+// What each configuration is made of, and the research system its shape follows.
+function Setups({ lang }: { lang: Language }) {
+  const zh = lang === 'zh'
+  return (
+    <section className="index hatb-setups" data-anchor="setups">
+      <div className="hatb-heading">
+        <h2>{zh ? '八种配置' : 'The eight configurations'}</h2>
+      </div>
+      <p className="hatb-setups-lede">
+        {zh ? <>全部是自研的 HATB 编排：每个角色都是一个 <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> 2.1.340 的无界面进程，所有角色用同一个模型，子智能体不能再派子智能体，评测跑在 <a href="https://github.com/harbor-framework/harbor" target="_blank" rel="noopener noreferrer">Harbor</a> 上。团队结构参考公开的自动科研系统，但没有运行这些系统的代码。</>
+          : <>All eight run on our own HATB harness: every role is a headless <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener noreferrer">Claude Code</a> 2.1.340 process, all roles use the same model, subagents cannot start subagents of their own, and the tasks run on <a href="https://github.com/harbor-framework/harbor" target="_blank" rel="noopener noreferrer">Harbor</a>. The team structures follow published automated-research systems; none of their code is run.</>}
+      </p>
+      <dl>
+        {configs.map((code) => {
+          const { basis, how, refs } = setups[code]
+          return (
+            <div key={code}>
+              <dt>{labels[code][lang]}<span>{basis[lang]}</span></dt>
+              <dd>
+                {how[lang]}
+                {refs.length > 0 && (
+                  <span className="hatb-refs">
+                    {refs.map((ref) => (
+                      <a key={ref.url} href={ref.url} target="_blank" rel="noopener noreferrer">{ref.name} ↗</a>
+                    ))}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )
+        })}
+      </dl>
     </section>
   )
 }

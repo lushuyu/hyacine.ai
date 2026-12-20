@@ -20,6 +20,74 @@ export const labels = {
   tool: { zh: '工具密集', en: 'Tool-heavy' },
 }
 
+type Text = { zh: string; en: string }
+type Link = { name: string; url: string }
+// What each configuration is built from: every role is a Claude Code process in
+// the in-house HATB harness; the team shapes follow published research systems.
+export const setups: Record<Config, { basis: Text; how: Text; refs: Link[] }> = {
+  S0: {
+    basis: { zh: 'Claude Code', en: 'Claude Code' },
+    how: { zh: '一个 Claude Code 进程独自完成，关闭子智能体。', en: 'One Claude Code process on its own, with subagents turned off.' },
+    refs: [],
+  },
+  S1: {
+    basis: { zh: 'Claude Code × 3，再挑一份', en: 'Claude Code × 3, then pick one' },
+    how: {
+      zh: '预算的 90% 平分给 3 个独立的 Claude Code 进程，各自做题；剩下 10% 给一个挑选进程，读三份结果、选一份交卷。',
+      en: 'Three independent Claude Code processes split 90% of the budget; a fourth, with the last 10%, reads the three results and hands one in.',
+    },
+    refs: [],
+  },
+  F1: {
+    basis: { zh: '参考 hub-and-spoke 结构', en: 'After hub-and-spoke' },
+    how: {
+      zh: '一个负责人用 Claude Code 自带的子智能体（Task 工具）派活，最多 3 个 worker 并行。',
+      en: 'A lead hands out work through Claude Code\'s own subagents (the Task tool), with up to 3 workers in parallel.',
+    },
+    refs: [{ name: 'Multi-Agent Collaboration for Automated Research', url: 'https://arxiv.org/abs/2603.29632' }],
+  },
+  F2: {
+    basis: { zh: '参考 Agent Laboratory', en: 'After Agent Laboratory' },
+    how: {
+      zh: '规划、实现、分析、审稿四个角色依次接力；审稿可以打回一次，由实现者返工。预算按规划 10%、实现 50%、分析 15%、审稿 10%、返工 15% 分配。',
+      en: 'Planner, implementer, analyst and reviewer work in turn; the reviewer can send the work back once for the implementer to redo. The budget splits 10% planning, 50% implementation, 15% analysis, 10% review, 15% rework.',
+    },
+    refs: [{ name: 'Agent Laboratory', url: 'https://arxiv.org/abs/2501.04227' }, { name: 'AutoResearchClaw', url: 'https://github.com/aiming-lab/AutoResearchClaw' }],
+  },
+  F3: {
+    basis: { zh: '参考 AI co-scientist', en: 'After AI co-scientist' },
+    how: {
+      zh: '一个负责人带三类子智能体：生成者出方案，评审者打分，排名者排出先后。',
+      en: 'A lead with three kinds of subagent: generators propose, reviewers critique, rankers order the proposals.',
+    },
+    refs: [{ name: 'AI co-scientist', url: 'https://arxiv.org/abs/2502.18864' }],
+  },
+  F4: {
+    basis: { zh: '参考 AI Scientist-v2', en: 'After AI Scientist-v2' },
+    how: {
+      zh: '一个负责人带扩展者和调试者，每轮并行展开 3 个节点，最多 4 轮；每个节点是一份完整的候选答案，带自测分数。',
+      en: 'A lead with expanders and debuggers grows a tree 3 nodes at a time, for up to 4 rounds; each node is a complete candidate with its own test score.',
+    },
+    refs: [{ name: 'AI Scientist-v2', url: 'https://arxiv.org/abs/2504.08066' }],
+  },
+  F5: {
+    basis: { zh: '参考 Kosmos', en: 'After Kosmos' },
+    how: {
+      zh: '每轮由规划者出题，3 个探索者并行去做，总结者把发现写进共享的世界模型文件；最多 4 轮，剩余预算不足 15% 时提前结束，由收尾者交卷。',
+      en: 'Each round a planner sets questions, 3 explorers work on them in parallel and a summariser updates a shared world-model file; up to 4 rounds, stopping early below 15% of the budget, then a finisher hands in.',
+    },
+    refs: [{ name: 'Kosmos', url: 'https://arxiv.org/abs/2511.02824' }],
+  },
+  F6: {
+    basis: { zh: '参考 Claude Code agent teams', en: 'After Claude Code agent teams' },
+    how: {
+      zh: '3 个对等的 Claude Code 进程同时运行，在共享的文件看板上认领任务、互相留言，最后投票决定交哪一份。看板是自己实现的，没有用 agent teams 的实验功能。',
+      en: 'Three equal Claude Code processes run at once, claim tasks and leave notes on a shared file board, then vote on which result to hand in. The board is our own; the agent teams preview feature is not used.',
+    },
+    refs: [{ name: 'Claude Code agent teams', url: 'https://code.claude.com/docs/en/agent-teams' }],
+  },
+}
+
 // Where a line has little room (the index entry), the longest name has a shorter form.
 export const brief: Partial<Record<keyof typeof labels, { zh: string; en: string }>> = {
   F5: { zh: '并行探索与共享世界模型', en: 'Shared world model' },
