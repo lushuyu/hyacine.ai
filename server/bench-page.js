@@ -27,6 +27,10 @@ const unavailable = `<!doctype html>
 </html>
 `
 
+// How long to wait for the bench service to answer before showing the
+// unavailable page. Its pages answer in well under a second.
+const TIMEOUT = 10_000
+
 // `origin` is the page's address on the bench service.
 export const benchPage = (origin) => async ({ request }) => {
   const url = new URL(request.url)
@@ -35,9 +39,14 @@ export const benchPage = (origin) => async ({ request }) => {
     return Response.redirect(url.toString(), 301)
   }
 
+  // The timer covers the wait for the response's headers only, so a slow
+  // body is never cut off midway.
+  const abort = new AbortController()
+  const timer = setTimeout(() => abort.abort(), TIMEOUT)
   let upstream
   try {
     upstream = await fetch(origin, {
+      signal: abort.signal,
       // Without this header the bench service may redirect its page to this one.
       headers: {
         'X-Hyacine-Proxy': '1',
@@ -48,6 +57,8 @@ export const benchPage = (origin) => async ({ request }) => {
     })
   } catch {
     upstream = null
+  } finally {
+    clearTimeout(timer)
   }
 
   const type = upstream?.headers.get('Content-Type') ?? ''
