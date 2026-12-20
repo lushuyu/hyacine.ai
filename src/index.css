@@ -766,10 +766,10 @@ footer nav { font-size: 14px; gap: 26px; }
 .glance-panel figcaption p { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .glance-panel ol { margin-top: 14px; }
 .glance-panel li + li { border-top: 1px solid #ececf2; }
-.glance-panel li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; gap: 8px 12px; align-items: baseline; padding-block: 12px; }
+.glance-panel li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name name" "bar value"; gap: 6px 12px; align-items: center; padding-block: 12px; }
 .glance-name { grid-area: name; overflow: hidden; font-size: 14px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
-.glance-value { grid-area: value; font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.glance-value small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.glance-name small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.glance-value { grid-area: value; min-width: 4.2em; font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .glance-bar { grid-area: bar; height: 8px; background: #eeeef5; }
 .glance-bar i { display: block; height: 100%; background: var(--violet); transition: width .6s cubic-bezier(.2, 0, 0, 1); }
 .glance-bar[data-running] i { background: repeating-linear-gradient(135deg, #8f82e6 0 5px, #b3a9f0 5px 10px); }

@@ -64,16 +64,16 @@ function Panel({ metric, bench, results, lang }: { metric: Metric; bench: BenchK
         {rows.map(({ result, run, value }) => (
           <li key={result.study.href}>
             <a href={result.study.href}>
-              <span className="glance-name" lang="en">{result.study.name}</span>
-              <span className="glance-bar" data-running={run?.running || undefined}>
-                <i style={{ width: value === undefined ? 0 : (100 * value) / top + '%' }} />
-              </span>
-              <span className="glance-value">
-                {value === undefined ? '—' : metric.format(value)}
+              <span className="glance-name">
+                <span lang="en">{result.study.name}</span>
                 {run && value !== undefined && (
                   <small>{run.running ? (zh ? `进行中 ${run.done}/${run.total}` : `running ${run.done}/${run.total}`) : metric.detail?.(run)}</small>
                 )}
               </span>
+              <span className="glance-bar" data-running={run?.running || undefined}>
+                <i style={{ width: value === undefined ? 0 : (100 * value) / top + '%' }} />
+              </span>
+              <span className="glance-value">{value === undefined ? '—' : metric.format(value)}</span>
             </a>
           </li>
         ))}
