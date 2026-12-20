@@ -45,6 +45,14 @@ export function HatbPage() {
             {zh ? 'HATB 探查智能体团队能把模型的能力上限推高多少，同时报告解题率和每题成本。题目取自 Terminal-Bench 和 ScienceAgentBench 中偏科研的部分。'
               : 'HATB probes how far a team of agents can push a model past what it reaches on its own, reporting the solve rate and the cost per task alongside. The tasks are the research-leaning parts of Terminal-Bench and ScienceAgentBench.'}
           </p>
+          {!(progress.total.planned && progress.total.done >= progress.total.planned) && (
+            <p className="hatb-notice">
+              <b>{zh ? '仍在运行' : 'Still running'}</b>
+              {zh
+                ? <>{progress.total.planned ? `已完成 ${progress.total.done} / ${progress.total.planned}。` : ''}下面的数字会随运行变化，现阶段可能不准确。HATB 跑完后开源。</>
+                : <>{progress.total.planned ? `${progress.total.done} of ${progress.total.planned} done. ` : ''}The figures below move as the run goes on and may be wrong for now. HATB will be open-sourced when the run finishes.</>}
+            </p>
+          )}
           <div className="hatb-facts">
             <span>{model.name}</span>
             <span>{tasks ?? '—'} {zh ? '项任务' : 'tasks'}</span>
