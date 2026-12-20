@@ -610,7 +610,7 @@ footer nav { font-size: 14px; gap: 26px; }
 }
 
 /* HATB: usage and cost, set out as on the benchmark pages. */
-.hatb-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.hatb-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0 0 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
 .hatb-figures dt { font-size: 13px; color: var(--muted); }
 .hatb-figures dd { margin: 6px 0 0; font-size: 30px; font-weight: 550; letter-spacing: -.01em; white-space: nowrap; }
 .hatb-figures dd small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -768,7 +768,7 @@ footer nav { font-size: 14px; gap: 26px; }
 /* Three small charts of the measured models: pass rate, cost and time. */
 .glance-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
 .glance-controls > span { font-size: 13px; color: var(--muted); }
-.glance-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.glance-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .glance-panel { display: flex; flex-direction: column; padding: 22px 22px 12px; border: 1px solid var(--rule); background: #fff; }
 .glance-panel h3 { display: flex; align-items: center; gap: 10px; font-size: 22px; line-height: 1.3; }
 .glance-panel h3:lang(zh) { font-weight: 560; letter-spacing: normal; font-size: 20px; }

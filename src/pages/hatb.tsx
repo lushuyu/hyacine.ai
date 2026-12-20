@@ -371,8 +371,8 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
   ]
   const sum = total?.tokens ?? 0
   const head = zh
-    ? ['配置', '尝试', '通过率', 'token', '输出 TPS', '中位用时', '费用', '每次尝试', '每解出一题']
-    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Output TPS', 'Median time', 'Cost', 'Per attempt', 'Per solve']
+    ? ['配置', '尝试', '通过率', 'token', '输出 TPS', '费用', '每次尝试', '每解出一题']
+    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Output TPS', 'Cost', 'Per attempt', 'Per solve']
   return (
     <section className="index" id="usage" data-anchor="usage">
       <div className="hatb-heading">
@@ -384,7 +384,6 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
           <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.cost, currency)}<small>{currency}</small></dd></div>
           <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
           <div><dt>{zh ? '输出 TPS' : 'Output TPS'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
-          <div><dt>{zh ? '每次尝试中位用时' : 'Median time per attempt'}</dt><dd>{duration(total.seconds)}</dd></div>
         </dl>
       )}
       {total && sum > 0 && (
@@ -422,10 +421,9 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
                 <td data-label={head[2]}>{percent(row.rate)}</td>
                 <td data-label={head[3]}>{short(row.tokens)}</td>
                 <td data-label={head[4]}>{row.tps === undefined ? '—' : Math.round(row.tps)}</td>
-                <td data-label={head[5]}>{duration(row.seconds)}</td>
-                <td data-label={head[6]}>{money(row.cost, currency)}</td>
-                <td data-label={head[7]}>{money(row.perAttempt, currency)}</td>
-                <td data-label={head[8]}>{money(row.perSolve, currency)}</td>
+                <td data-label={head[5]}>{money(row.cost, currency)}</td>
+                <td data-label={head[6]}>{money(row.perAttempt, currency)}</td>
+                <td data-label={head[7]}>{money(row.perSolve, currency)}</td>
               </tr>
             ))}
           </tbody>
