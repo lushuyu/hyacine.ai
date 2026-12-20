@@ -37,7 +37,9 @@ export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
 // The index so far, one row per team shape; the caller names the benchmark.
 export function HatbPreview({ lang }: { lang: Language }) {
   const { sample, models } = useHatb()
-  const { pooled } = models[0]
+  const { pooled, progress } = models[0]
+  const { done, planned } = progress.total
+  const zh = lang === 'zh'
   const limit = extent(pooled)
   return (
     <>
@@ -52,6 +54,9 @@ export function HatbPreview({ lang }: { lang: Language }) {
           </div>
         ))}
       </div>
+      {!(planned && done >= planned) && (
+        <p className="hatb-mini-note">{zh ? '仍在运行，结果可能不准确 · 跑完后开源' : 'Still running; results may be wrong · Open source when finished'}</p>
+      )}
     </>
   )
 }
