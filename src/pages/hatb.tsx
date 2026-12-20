@@ -371,8 +371,8 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
   ]
   const sum = total?.tokens ?? 0
   const head = zh
-    ? ['配置', '尝试', '通过率', 'token', '输出 TPS', '费用', '每次尝试', '每解出一题']
-    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Output TPS', 'Cost', 'Per attempt', 'Per solve']
+    ? ['配置', '尝试', '通过率', 'token', '单路生成 TPS', '费用', '每次尝试', '每解出一题']
+    : ['Configuration', 'Attempts', 'Pass rate', 'Tokens', 'Generation TPS per request', 'Cost', 'Per attempt', 'Per solve']
   return (
     <section className="index" id="usage" data-anchor="usage">
       <div className="hatb-heading">
@@ -383,7 +383,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
         <dl className="hatb-figures">
           <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.cost, currency)}<small>{currency}</small></dd></div>
           <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
-          <div><dt>{zh ? '输出 TPS' : 'Output TPS'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
+          <div><dt>{zh ? '单路生成 TPS' : 'Generation TPS per request'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
         </dl>
       )}
       {total && sum > 0 && (
@@ -513,7 +513,9 @@ const clock = (epoch: number) => {
 function LiveView({ live, connected, lang, panels }: { live: Live; connected: boolean; lang: Language; panels: Panel[] }) {
   const zh = lang === 'zh'
   const now = live.now ?? Date.now() / 1000
-  const series = (live.speed?.series ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v) && v >= 0)
+  const speed = live.speed ?? {}
+  const hasTotal = typeof speed.total === 'number' && Number.isFinite(speed.total)
+  const series = ((hasTotal ? speed.total_series : speed.series) ?? []).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v) && v >= 0)
   const top = Math.max(1, ...series.map(([, v]) => v))
   const step = 10 ** Math.floor(Math.log10(top))
   const ceiling = Math.ceil(top / step) * step
@@ -523,8 +525,13 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
   const y = (v: number) => 100 - (v / ceiling) * 100
   const path = series.map(([t, v], i) => (i ? 'L' : 'M') + x(t).toFixed(2) + ' ' + y(v).toFixed(2)).join(' ')
   const ticks = [0, 1, 2].map((i) => start + (span * i) / 2)
-  const tps = live.speed?.tps
-  const active = live.speed?.active
+  const tps = speed.tps
+  const shown = hasTotal ? speed.total : tps
+  const perStream = tps === undefined || !Number.isFinite(tps) ? '' : (zh ? `单路 ${Math.round(tps)} tok/s` : `${Math.round(tps)} tok/s per request`)
+  const status = hasTotal
+    ? [speed.generating != null && (zh ? `${speed.generating} 个在生成` : `${speed.generating} generating`),
+       speed.queued != null && (zh ? `${speed.queued} 个在排队` : `${speed.queued} queued`), perStream].filter(Boolean).join(' · ')
+    : speed.active == null ? '' : zh ? `${speed.active} 个请求在途` : `${speed.active} request${speed.active === 1 ? '' : 's'} in flight`
   const familyName = (key?: string) => panels.find((p) => p.key === key)?.name ?? key ?? '—'
   const rows = (live.running ?? []).filter((r) => r && typeof r.config === 'string')
     .sort((a, b) => (a.started ?? 0) - (b.started ?? 0))
@@ -532,11 +539,10 @@ function LiveView({ live, connected, lang, panels }: { live: Live; connected: bo
     <div className="hatb-live" data-stale={live.stale || !connected ? '' : undefined}>
       <div className="hatb-live-speed">
         <div className="hatb-live-head">
-          <span>{zh ? '输出 TPS' : 'Output TPS'}</span>
-          <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data')
-            : active == null ? '' : zh ? `${active} 个请求正在生成` : `${active} request${active === 1 ? '' : 's'} generating`}</small>
+          <span>{hasTotal ? (zh ? '总输出 TPS' : 'Total output TPS') : (zh ? '单路输出 TPS' : 'Output TPS per request')}</span>
+          <small>{live.stale || !connected ? (zh ? '连接中断，显示的是最后一次数据' : 'Disconnected, showing the last data') : status}</small>
         </div>
-        <b>{tps === undefined || !Number.isFinite(tps) ? '—' : Math.round(tps).toLocaleString('en-US')}<small>tok/s</small></b>
+        <b>{shown === undefined || !Number.isFinite(shown) ? '—' : Math.round(shown).toLocaleString('en-US')}<small>tok/s</small></b>
         <div className="hatb-live-chart">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line x1="0" x2="100" y1="100" y2="100" stroke="var(--rule)" vectorEffect="non-scaling-stroke" />

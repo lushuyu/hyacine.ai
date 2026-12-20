@@ -301,7 +301,12 @@ export type Running = { config: string; tier?: number | null; family?: string; t
 export type Live = {
   now?: number
   stale?: boolean
-  speed?: { tps?: number; active?: number | null; series?: [number, number][] }
+  // tps: one request's generation speed. total: output tok/s across all requests,
+  // measured at the proxy; generating and queued split the requests in flight.
+  speed?: {
+    tps?: number; active?: number | null; series?: [number, number][]
+    total?: number; total_series?: [number, number][]; generating?: number | null; queued?: number | null
+  }
   cost?: { usd?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number } }
   running?: Running[]
 }
