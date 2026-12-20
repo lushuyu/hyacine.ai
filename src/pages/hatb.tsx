@@ -47,6 +47,8 @@ export function HatbPage() {
           )}
         </header>
 
+        <About lang={lang} />
+
         <Forest title={zh ? '各任务集的 HATI' : 'HATI by task family'} anchor="families" columns={columns} lang={lang} />
 
         <section className="index" data-anchor="spend">
@@ -407,6 +409,41 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
           </tbody>
         </table>
       )}
+    </section>
+  )
+}
+
+// What the index is, said once above the charts; how it is worked out, on request.
+function About({ lang }: { lang: Language }) {
+  const zh = lang === 'zh'
+  const facts = zh
+    ? ['单位：百分点（pp）', '对照：同模型最强的单干方式', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
+    : ['Unit: percentage points (pp)', 'Baseline: the best solo setup, same model', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
+  const steps = zh ? [
+    <>每种团队形式和两种单干方式（<b>单干</b>、<b>单干多次择优</b>）用同一个模型，在同样的总 token 预算下做同一批任务，每题跑多次。</>,
+    <>每个任务集取两种单干方式里通过率更高的一个作对照，表头的「对照」写的就是它。团队不和更弱的单干比。</>,
+    <>HATI = 团队通过率 − 对照通过率，按题配对相减后取平均，单位是百分点。+5 表示每 100 题多解出 5 题；0 表示打平，负数表示团队反而更差。「全部」一列把各任务集合在一起算。</>,
+    <>置信区间：按题成对重抽样（配对 bootstrap），取 95% 区间。区间跨过 0，就说明还分不出高下。</>,
+    <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值经过 Holm 校正；校正后 p &lt; 0.05 的画成实心点，否则是空心点。</>,
+  ] : [
+    <>Every team shape and both solo setups (<b>Solo</b> and <b>Solo, best of several</b>) use the same model, the same total token budget and the same tasks, with several attempts per task.</>,
+    <>In each task family, whichever solo setup passes more tasks is the baseline, named under the family in each table. Teams are never measured against the weaker one.</>,
+    <>HATI = team pass rate − baseline pass rate, paired task by task and averaged, in percentage points. +5 means 5 more tasks solved per 100; 0 is a tie, and below 0 the team does worse. The All column pools the families.</>,
+    <>The interval is a 95% interval from a paired bootstrap over tasks. An interval that crosses 0 means the difference is not yet settled.</>,
+    <>With several team shapes compared at once, some would look significant by chance, so p-values are Holm-corrected; a filled dot is p &lt; 0.05 after correction, a hollow one is not.</>,
+  ]
+  return (
+    <section className="hatb-about" data-anchor="about">
+      <p className="hatb-about-name"><b>HATI</b><span lang="en">Hyacine Agent Team Index</span></p>
+      <p className="hatb-about-lede">
+        {zh ? <>同一个模型、同样的 token 预算下，智能体团队比<b>最强的单干方式</b>平均多解出百分之几的任务。正数是团队更强，0 是打平。</>
+          : <>How many more tasks, in percentage points, a team of agents solves than <b>the best solo setup</b> with the same model and token budget. Above 0 the team is ahead; 0 is a tie.</>}
+      </p>
+      <ul className="hatb-about-facts">{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+      <details className="hatb-method">
+        <summary>{zh ? '怎么算的' : 'How it is worked out'}</summary>
+        <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+      </details>
     </section>
   )
 }
