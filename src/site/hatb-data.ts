@@ -352,6 +352,8 @@ async function loop() {
   running = true
   publish({ data: (await snapshot(true)) ?? placeholder })
   let last = Date.now()
+  // When the service does not answer, ask less and less often, up to once a minute.
+  let backoff = 1
   while (listeners.size) {
     const started = Date.now()
     // Hidden tabs ask nothing; without a live view (the index entry) only the snapshot.
@@ -372,11 +374,13 @@ async function loop() {
         const raw = await json(SERVICE + 'live', 4_000)
         hint(raw)
         publish({ live: raw as Live, connected: true })
+        backoff = 1
       } catch {
         publish({ connected: false })
+        backoff = Math.min(backoff * 2, 60 / poll.live)
       }
     }
-    await sleep(Math.max(0, poll.live * 1000 - (Date.now() - started)))
+    await sleep(Math.max(0, poll.live * backoff * 1000 - (Date.now() - started)))
   }
   running = false
 }
