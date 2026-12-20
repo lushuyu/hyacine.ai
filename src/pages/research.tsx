@@ -50,8 +50,8 @@ export function ResearchPage() {
         <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>
         <h1 lang="en">Hyacine Research</h1>
         <p className="summary">
-          {zh ? <>研究大语言模型的<span>能力与代价：</span>在 MaxxBench、DeepSWE 上<span>实测模型，</span>也从公开数据推算<span>推理的成本、</span><span>定价与算力。</span></>
-            : 'Research on what LLMs can do and what they cost: models run on MaxxBench and DeepSWE, and the cost, pricing and compute of inference worked out from public data.'}
+          {zh ? <>研究大语言模型的<span>能力与代价：</span><span>亲手评测模型，</span>也从公开数据推算<span>推理的成本、</span><span>定价与算力。</span></>
+            : 'Research on what LLMs can do and what they cost: models tested first-hand, and the cost, pricing and compute of inference worked out from public data.'}
         </p>
       </section>
 
