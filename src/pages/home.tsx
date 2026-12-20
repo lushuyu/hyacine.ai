@@ -2,7 +2,10 @@ import pansy from '@/art/pansy.webp'
 import { useLanguage } from '@/lib/language'
 import { Figure } from '@/site/figure'
 import { Arrow, ProjectMark } from '@/site/marks'
+import { Overview } from '@/site/overview'
+import { SectionHead } from '@/site/section-nav'
 import { GitHubLink, JumpLink, projects, Shell } from '@/site/shell'
+import { Updates } from '@/site/updates'
 
 const descriptions = {
   daily: {
@@ -54,6 +57,16 @@ export function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="home-section" id="research" aria-labelledby="research-title">
+        <SectionHead id="research" title={zh ? 'Research 一览' : 'Research at a glance'} more={{ href: '/research/', label: zh ? '进入 Research' : 'Open Research' }} />
+        <Overview lang={lang} />
+      </section>
+
+      <section className="home-section" id="latest" aria-labelledby="latest-title">
+        <SectionHead id="latest" title={zh ? '最新' : 'Latest'} />
+        <Updates lang={lang} limit={6} />
       </section>
     </Shell>
   )
