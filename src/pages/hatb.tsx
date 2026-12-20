@@ -13,7 +13,9 @@ export function HatbPage() {
   const [selection, setSelection] = useState('')
   const model = models.find(({ id }) => id === selection) ?? models[0]
   const { panels, pooled, divisibility, progress, usage } = model
-  const families = panels.map(({ name, solo, gains }) => ({ name, solo: solo ?? '—', gains }))
+  // The solo setup each family's gains are measured against, by name.
+  const baseline = (solo?: string) => solo && solo in labels ? (zh ? '对照：' : 'vs. ') + labels[solo as Config][lang] : '—'
+  const families = panels.map(({ name, solo, gains }) => ({ name, solo: baseline(solo), gains }))
   const columns = placeholder || pooled.some(Boolean)
     ? [...families, { name: zh ? '全部' : 'All', gains: pooled }]
     : families
@@ -45,6 +47,8 @@ export function HatbPage() {
           )}
         </header>
 
+        <About lang={lang} />
+
         <Forest title={zh ? '各任务集的 HATI' : 'HATI by task family'} anchor="families" columns={columns} lang={lang} />
 
         <section className="index" data-anchor="spend">
@@ -53,8 +57,15 @@ export function HatbPage() {
             <span>{zh ? '每题平均 token · 通过率' : 'Mean tokens per task · Pass rate'}</span>
           </div>
           <div className="hatb-panels">
-            {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} />)}
+            {panels.map((panel) => <Spend key={panel.key} panel={panel} scale={spend} lang={lang} />)}
           </div>
+          {panels[0] && (
+            <ul className="hatb-legend">
+              {panels[0].lines.map(({ code }, i) => (
+                <li key={code} style={{ color: i ? 'var(--violet)' : 'var(--ink)' }}><i />{labels[code][lang]}</li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="index" data-anchor="cost">
@@ -86,7 +97,7 @@ function FamilyName({ name }: { name: string }) {
 }
 
 function RowLabel({ code, lang }: { code: Config; lang: Language }) {
-  return <th scope="row"><span>{code}</span>{labels[code][lang]}</th>
+  return <th scope="row">{labels[code][lang]}</th>
 }
 
 function Forest({ title, anchor, columns, lang }: {
@@ -216,19 +227,15 @@ function Costs({ panels, lang }: { panels: Panel[]; lang: Language }) {
   )
 }
 
-function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logScale> }) {
-  const ends = panel.lines.map((line) => line.points.at(-1))
-  const [solo, team] = ends
-  // Separate the two labels if the pass rates finish within one text line.
-  const offsets = solo && team && Math.abs(solo.rate - team.rate) < 0.09
-    ? (solo.rate <= team.rate ? [10, -10] : [-10, 10]) : [0, 0]
+function Spend({ panel, scale, lang }: { panel: Panel; scale: ReturnType<typeof logScale>; lang: Language }) {
+  const [solo, team] = panel.lines.map((line) => line.points.at(-1))
   const y = (rate: number) => (1 - rate) * 200
   return (
     <figure>
       <figcaption>{panel.name}</figcaption>
       <div className="hatb-line">
         <svg height="200" width="100%" role="img" aria-label={panel.name}>
-          <desc>{panel.lines.map(({ code, points }) => code + ' ' + points.map(({ spend, rate }) =>
+          <desc>{panel.lines.map(({ code, points }) => labels[code][lang] + ' ' + points.map(({ spend, rate }) =>
             tokens(spend) + ' / ' + (rate * 100).toFixed(1) + '%').join(', ')).join(' · ')}</desc>
           {[0, 25, 50, 75, 100].map((pct) => (
             <g key={pct} transform={`translate(0 ${y(pct / 100)})`}>
@@ -237,7 +244,6 @@ function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logSca
             </g>
           ))}
           {panel.lines.map(({ code, points }, i) => {
-            const end = ends[i]
             return (
               <g key={code} color={i ? 'var(--violet)' : 'var(--ink)'}>
                 {points.map(({ spend, rate, tier }, j) => (
@@ -245,11 +251,10 @@ function Spend({ panel, scale }: { panel: Panel; scale: ReturnType<typeof logSca
                     {j > 0 && <line x1={scale.x(points[j - 1].spend)} y1={y(points[j - 1].rate)}
                       x2={scale.x(spend)} y2={y(rate)} stroke="currentColor" strokeWidth="2" />}
                     <circle cx={scale.x(spend)} cy={y(rate)} r="4" fill="currentColor">
-                      <title>{code} · {tier}B · {tokens(spend)} · {(rate * 100).toFixed(1)}%</title>
+                      <title>{labels[code][lang]} · {tier}B · {tokens(spend)} · {(rate * 100).toFixed(1)}%</title>
                     </circle>
                   </g>
                 ))}
-                {end && <text x={scale.x(end.spend)} dx="10" y={y(end.rate) + offsets[i] + 4} fill="currentColor" fontWeight="600">{code}</text>}
               </g>
             )
           })}
@@ -296,7 +301,7 @@ function Runs({ progress, panels, lang }: { progress: Progress; panels: Panel[];
         <tbody>
           {rows.map(({ code, tier, cells }) => (
             <tr key={code + '@' + tier}>
-              <th scope="row"><span>{code}</span>{labels[code][lang]}<small>{tier}B</small></th>
+              <th scope="row">{labels[code][lang]}<small>{tier}B</small></th>
               {cells.map((cell, i) => (
                 <td key={panels[i]?.key ?? i}>
                   <div className="hatb-run" data-complete={cell && cell.done === cell.planned ? '' : undefined}>
@@ -391,7 +396,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.code + '@' + row.tier}>
-                <th scope="row"><span>{row.code}</span>{labels[row.code][lang]}<small>{row.tier}B</small></th>
+                <th scope="row">{labels[row.code][lang]}<small>{row.tier}B</small></th>
                 <td data-label={head[1]}>{row.attempts ?? '—'}</td>
                 <td data-label={head[2]}>{short(row.tokens)}</td>
                 <td data-label={head[3]}>{percent(row.hit)}</td>
@@ -404,6 +409,41 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
           </tbody>
         </table>
       )}
+    </section>
+  )
+}
+
+// What the index is, said once above the charts; how it is worked out, on request.
+function About({ lang }: { lang: Language }) {
+  const zh = lang === 'zh'
+  const facts = zh
+    ? ['单位：百分点（pp）', '对照：同模型最强的单干方式', '区间：95% 置信区间', '实心点：Holm 校正后 p < 0.05']
+    : ['Unit: percentage points (pp)', 'Baseline: the best solo setup, same model', 'Interval: 95% confidence', 'Filled dot: p < 0.05 after Holm']
+  const steps = zh ? [
+    <>每种团队形式和两种单干方式（<b>单干</b>、<b>单干多次择优</b>）用同一个模型，在同样的总 token 预算下做同一批任务，每题跑多次。</>,
+    <>每个任务集取两种单干方式里通过率更高的一个作对照，表头的「对照」写的就是它。团队不和更弱的单干比。</>,
+    <>HATI = 团队通过率 − 对照通过率，按题配对相减后取平均，单位是百分点。+5 表示每 100 题多解出 5 题；0 表示打平，负数表示团队反而更差。「全部」一列把各任务集合在一起算。</>,
+    <>置信区间：按题成对重抽样（配对 bootstrap），取 95% 区间。区间跨过 0，就说明还分不出高下。</>,
+    <>同时比较好几种团队形式，偶然显著的机会会变多，所以 p 值经过 Holm 校正；校正后 p &lt; 0.05 的画成实心点，否则是空心点。</>,
+  ] : [
+    <>Every team shape and both solo setups (<b>Solo</b> and <b>Solo, best of several</b>) use the same model, the same total token budget and the same tasks, with several attempts per task.</>,
+    <>In each task family, whichever solo setup passes more tasks is the baseline, named under the family in each table. Teams are never measured against the weaker one.</>,
+    <>HATI = team pass rate − baseline pass rate, paired task by task and averaged, in percentage points. +5 means 5 more tasks solved per 100; 0 is a tie, and below 0 the team does worse. The All column pools the families.</>,
+    <>The interval is a 95% interval from a paired bootstrap over tasks. An interval that crosses 0 means the difference is not yet settled.</>,
+    <>With several team shapes compared at once, some would look significant by chance, so p-values are Holm-corrected; a filled dot is p &lt; 0.05 after correction, a hollow one is not.</>,
+  ]
+  return (
+    <section className="hatb-about" data-anchor="about">
+      <p className="hatb-about-name"><b>HATI</b><span lang="en">Hyacine Agent Team Index</span></p>
+      <p className="hatb-about-lede">
+        {zh ? <>同一个模型、同样的 token 预算下，智能体团队比<b>最强的单干方式</b>平均多解出百分之几的任务。正数是团队更强，0 是打平。</>
+          : <>How many more tasks, in percentage points, a team of agents solves than <b>the best solo setup</b> with the same model and token budget. Above 0 the team is ahead; 0 is a tie.</>}
+      </p>
+      <ul className="hatb-about-facts">{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+      <details className="hatb-method">
+        <summary>{zh ? '怎么算的' : 'How it is worked out'}</summary>
+        <ol>{steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+      </details>
     </section>
   )
 }

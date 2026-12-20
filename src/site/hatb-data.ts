@@ -20,6 +20,11 @@ export const labels = {
   tool: { zh: '工具密集', en: 'Tool-heavy' },
 }
 
+// Where a line has little room (the index entry), the longest name has a shorter form.
+export const brief: Partial<Record<keyof typeof labels, { zh: string; en: string }>> = {
+  F5: { zh: '并行探索与共享世界模型', en: 'Shared world model' },
+}
+
 type Team = typeof teams[number]
 export type Config = typeof configs[number]
 export type Estimate = { hati: number; ci95: [number, number]; p_holm?: number }
