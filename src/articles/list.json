@@ -1,0 +1,50 @@
+[
+ {
+  "slug": "kimi-compute-mountain",
+  "date": "2026-12-12",
+  "title": {
+   "zh": "来自中原一群模型，结庐算力山：Kimi篇",
+   "en": "Kimi: Settling on Compute Mountain"
+  },
+  "summary": {
+   "zh": "同样把套餐用满，Kimi 套餐里的 K3.1 Pro 一份比 Claude 订阅里的 Opus 5.5 贵 9 倍。放到昇腾上，它的 API 毛利仍有九成，新套餐的杠杆却只有 Claude Max 的 1/13，我倾向于是卡不够。",
+   "en": "Maxed out, a serving of K3.1 Pro on a Kimi plan costs 9× what Opus 5.5 does on a Claude plan. On Ascend its API still runs near a 90% gross margin, yet the new plan’s leverage is a thirteenth of Claude Max’s. Most likely there aren’t enough cards."
+  }
+ },
+ {
+  "slug": "minimax-m4-distillation",
+  "date": "2026-12-06",
+  "title": {
+   "zh": "Minimax M4蒸馏了，然后呢？",
+   "en": "So MiniMax M4 distilled. Then what?"
+  },
+  "summary": {
+   "zh": "蒸馏我不反对，要看的是这条路能不能走下去。MiniMax 缺算力、套餐又紧，不如提高 API 定价、放大套餐杠杆；而 M4 在写代码和科研任务上还追不上 OpenAI 的大杯模型。",
+   "en": "I’m not against distillation; what matters is whether the road goes on. Short of compute and with tight plans, MiniMax would do better to raise API prices and widen plan leverage. And on coding and research M4 still trails OpenAI’s top model."
+  }
+ },
+ {
+  "slug": "deepseek-price-trap",
+  "date": "2026-12-04",
+  "title": {
+   "zh": "Deepseek价格陷阱",
+   "en": "The DeepSeek price trap"
+  },
+  "summary": {
+   "zh": "和 DeepSeek 竞争的开源模型厂商，被迫把 API 标价定在它的价格带里，再叠一层订阅杠杆，最后 API 和订阅两头都赚不到钱。DeepSeek 自己不在这个陷阱里。",
+   "en": "Open-model makers that compete with DeepSeek are forced into its price band, then stack plan leverage on top, and end up earning nothing on either API or plans. DeepSeek itself stays out of the trap."
+  }
+ },
+ {
+  "slug": "ascend-serving-deepseek",
+  "date": "2026-12-01",
+  "title": {
+   "zh": "推理 DeepSeek，昇腾的性价比已能和 NVL72 掰手腕",
+   "en": "Serving DeepSeek, Ascend now rivals NVL72 on cost"
+  },
+  "summary": {
+   "zh": "按 DeepSeek 公布的线上数据，950DT 单卡产出约为 B200 的 2.7 分之一，但按 DeepSeek 自己的采购价，它在昇腾上的 token 成本已和海外自持英伟达的大厂相当。问题是没卡。",
+   "en": "From DeepSeek’s production data, a 950DT turns out about 1/2.7 of what a B200 does. Yet at DeepSeek’s own purchase price, its token cost on Ascend now matches that of overseas operators who own their Nvidia racks. The problem is getting the cards."
+  }
+ }
+]

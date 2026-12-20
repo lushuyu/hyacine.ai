@@ -1,4 +1,6 @@
 import { useLanguage } from '@/lib/language'
+import { ArticleList } from '@/site/article-list'
+import { articles } from '@/site/articles'
 import { Arrow, ProjectMark } from '@/site/marks'
 import { Scores, type ScoreSheet } from '@/site/scores'
 import { Shell } from '@/site/shell'
@@ -48,11 +50,13 @@ export function ResearchPage() {
         <a href="/" className="return"><Arrow direction="left" />{zh ? '返回实验室' : 'Back to the lab'}</a>
         <h1 lang="en">Hyacine Research</h1>
         <p className="summary">
-          {zh ? <>研究大语言模型的能力<span>与评测方法，</span>MaxxBench、DeepSWE 的<span>实验结果</span>持续公开。</>
-            : 'Research on what LLMs can do and how to measure it. Results from MaxxBench and DeepSWE runs are published as they come in.'}
+          {zh ? <>研究大语言模型的<span>能力与代价：</span><span>亲手评测模型，</span>也从公开数据推算<span>推理的成本、</span><span>定价与算力。</span></>
+            : 'Research on what LLMs can do and what they cost: models tested first-hand, and the cost, pricing and compute of inference worked out from public data.'}
         </p>
       </section>
 
+      {/* Benchmarks and analysis carry equal weight: side by side, one column each. */}
+      <div className="research-columns">
       <section className="index" aria-labelledby="benchmarks-title">
         <h2 id="benchmarks-title">{zh ? '评测' : 'Benchmarks'}<sup aria-hidden="true">{String(studies.length).padStart(2, '0')}</sup></h2>
         <ul>
@@ -69,6 +73,12 @@ export function ResearchPage() {
           ))}
         </ul>
       </section>
+
+      <section className="index analysis" aria-labelledby="analysis-title">
+        <h2 id="analysis-title">{zh ? '分析' : 'Analysis'}<sup aria-hidden="true">{String(articles.length).padStart(2, '0')}</sup></h2>
+        <ArticleList items={articles} lang={lang} />
+      </section>
+      </div>
     </Shell>
   )
 }
