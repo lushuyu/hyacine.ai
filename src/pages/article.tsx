@@ -3,7 +3,7 @@ import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useLanguage, type Language } from '@/lib/language'
 import { ArticleList } from '@/site/article-list'
-import { articles, formatDate, loadArticle, type Article, type Block } from '@/site/articles'
+import { articles, formatDate, loadArticle, type Article, type Block, type FileGroup } from '@/site/articles'
 import { Arrow } from '@/site/marks'
 import { Shell } from '@/site/shell'
 
@@ -49,7 +49,7 @@ export function ArticlePage() {
         <header className="article-head">
           <a href="/research/" className="return"><Arrow direction="left" />Hyacine Research</a>
           <p className="kicker">
-            <span>{zh ? '分析' : 'Analysis'}</span>
+            <span>{article.kind?.[lang] ?? (zh ? '分析' : 'Analysis')}</span>
             <time dateTime={article.date}>{formatDate(article.date, lang)}</time>
           </p>
           <h1>{article.title[lang]}</h1>
@@ -58,8 +58,8 @@ export function ArticlePage() {
 
         {headings.length > 0 && <Contents headings={headings} lang={lang} />}
 
-        <div className="prose">
-          {article.blocks.map((block, i) => <BlockView key={i} block={block} index={i} lang={lang} />)}
+        <div className="prose" lang={article.bodyLang}>
+          {article.blocks.map((block, i) => <BlockView key={i} block={block} index={i} lang={lang} bodyLang={article.bodyLang} />)}
         </div>
       </article>
 
@@ -73,14 +73,18 @@ export function ArticlePage() {
   )
 }
 
-function BlockView({ block, index, lang }: { block: Block; index: number; lang: Language }) {
+const htmlLang = (lang: Language) => (lang === 'zh' ? 'zh-CN' : 'en')
+
+type BlockProps = { block: Block; index: number | string; lang: Language; bodyLang?: string }
+
+function BlockView({ block, index, lang, bodyLang }: BlockProps) {
   const anchor = { 'data-anchor': String(index) }
   switch (block.type) {
     case 'p':
       return <p {...anchor} dangerouslySetInnerHTML={{ __html: block[lang] }} />
     case 'h': {
       const Heading = block.level === 3 ? 'h3' : 'h2'
-      return <Heading {...anchor} id={block.id} dangerouslySetInnerHTML={{ __html: block[lang] }} />
+      return <Heading {...anchor} id={block.id} lang={htmlLang(lang)} dangerouslySetInnerHTML={{ __html: block[lang] }} />
     }
     case 'list': {
       const List = block.ordered ? 'ol' : 'ul'
@@ -91,7 +95,7 @@ function BlockView({ block, index, lang }: { block: Block; index: number; lang: 
       return (
         <figure {...anchor}>
           <a href={block.src} aria-label={lang === 'zh' ? '查看原图' : 'Open the full image'}>
-            <img src={block.src} width={block.width} height={block.height} alt={block.alt} loading="lazy" decoding="async" lang="en" />
+            <img src={block.src} width={block.width} height={block.height} alt={block.alt} loading="lazy" decoding="async" lang={bodyLang ?? 'en'} />
           </a>
           {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
         </figure>
@@ -100,7 +104,7 @@ function BlockView({ block, index, lang }: { block: Block; index: number; lang: 
     case 'table':
       // The blog's tables are in English in both versions.
       return (
-        <div {...anchor} className="table" lang="en" tabIndex={0} role="region" aria-label={lang === 'zh' ? '表格' : 'Table'}>
+        <div {...anchor} className="table" lang={bodyLang ?? 'en'} tabIndex={0} role="region" aria-label={lang === 'zh' ? '表格' : 'Table'}>
           <table>
             {block.head.length > 0 && (
               <thead>{block.head.map((row, r) => <tr key={r}>{row.map((cell, c) => <th key={c} dangerouslySetInnerHTML={{ __html: cell }} />)}</tr>)}</thead>
@@ -115,7 +119,52 @@ function BlockView({ block, index, lang }: { block: Block; index: number; lang: 
           </table>
         </div>
       )
+    case 'quote':
+      return <blockquote {...anchor} dangerouslySetInnerHTML={{ __html: block[lang] }} />
+    case 'code':
+      return <pre {...anchor} tabIndex={0}><code>{block.text}</code></pre>
+    case 'rule':
+      return <hr />
+    case 'details':
+      return (
+        <details {...anchor} open={block.open}>
+          <summary lang={htmlLang(lang)}>{block.title[lang]}</summary>
+          <div>
+            {block.blocks.map((inner, i) => <BlockView key={i} block={inner} index={`${index}-${i}`} lang={lang} bodyLang={bodyLang} />)}
+          </div>
+        </details>
+      )
+    case 'files':
+      return <Files groups={block.groups} lang={lang} index={index} />
   }
+}
+
+// What each model handed in: loose files in a row, the ones in folders behind a count.
+function Files({ groups, lang, index }: { groups: FileGroup[]; lang: Language; index: number | string }) {
+  const link = (base: string, path: string) => (
+    <li key={path}><a href={base + (path === 'index.html' ? '' : path)}>{path}</a></li>
+  )
+  return (
+    <aside className="files" data-anchor={String(index)} lang={htmlLang(lang)} aria-label={lang === 'zh' ? '原始文件' : 'Original files'}>
+      <h3>{lang === 'zh' ? '原始文件' : 'Original files'}</h3>
+      {groups.map(({ label, base, paths }) => {
+        const loose = paths.filter((path) => !path.includes('/'))
+        const nested = paths.filter((path) => path.includes('/'))
+        return (
+          <div key={base}>
+            <p lang="en">{label}</p>
+            <ul lang="en">{loose.map((path) => link(base, path))}</ul>
+            {nested.length > 0 && (
+              <details>
+                <summary>{lang === 'zh' ? `其余 ${nested.length} 个` : `${nested.length} more`}</summary>
+                <ul lang="en">{nested.map((path) => link(base, path))}</ul>
+              </details>
+            )}
+          </div>
+        )
+      })}
+    </aside>
+  )
 }
 
 // The article's sections beside it, the one being read marked.
@@ -145,10 +194,10 @@ function Contents({ headings, lang }: { headings: Extract<Block, { type: 'h' }>[
     <nav className="contents" aria-label={lang === 'zh' ? '目录' : 'Contents'}>
       <p>{lang === 'zh' ? '目录' : 'Contents'}</p>
       <ol>
-        {headings.map(({ id, ...title }) => (
+        {headings.map(({ id, short, ...title }) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={id === current ? 'location' : undefined}
-              dangerouslySetInnerHTML={{ __html: title[lang] }} />
+              dangerouslySetInnerHTML={{ __html: (short ?? title)[lang] }} />
           </li>
         ))}
       </ol>

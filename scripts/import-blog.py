@@ -346,8 +346,13 @@ def main() -> int:
         articles.append({k: article[k] for k in ("slug", "date", "title", "summary")})
         print(f"  {len(article['blocks'])} blocks")
 
+    # Articles that did not come from the blog keep their entries.
+    index = os.path.join(ROOT, "src", "articles", "list.json")
+    ours = {a["slug"] for a in articles}
+    with open(index, encoding="utf-8") as f:
+        articles += [a for a in json.load(f) if a["slug"] not in ours]
     articles.sort(key=lambda a: a["date"], reverse=True)
-    with open(os.path.join(ROOT, "src", "articles", "list.json"), "w", encoding="utf-8") as f:
+    with open(index, "w", encoding="utf-8") as f:
         json.dump(articles, f, ensure_ascii=False, indent=1)
         f.write("\n")
     return 0

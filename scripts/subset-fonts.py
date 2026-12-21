@@ -50,7 +50,8 @@ def copy_text() -> str:
             continue
         article = json.load(io.open(path, encoding="utf-8"))
         text += article["title"]["zh"] + article["summary"]["zh"]
-        text += "".join(block["zh"] for block in article["blocks"] if block["type"] == "h")
+        text += "".join(block["zh"] + block.get("short", {}).get("zh", "") for block in article["blocks"] if block["type"] == "h")
+        text += "".join(block["title"]["zh"] for block in article["blocks"] if block["type"] == "details")
     return text
 
 

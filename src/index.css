@@ -420,6 +420,32 @@ footer nav { font-size: 14px; gap: 26px; }
 .prose tbody tr { border-top: 1px solid var(--rule); }
 .prose tbody tr:last-child { border-bottom: 1px solid var(--rule); }
 .prose tbody th { font-weight: 600; color: var(--ink); }
+.prose blockquote { padding-left: 20px; border-left: 2px solid var(--violet); color: #44445a; }
+.prose blockquote + blockquote { margin-top: .7em; }
+.prose hr { margin-block: 2em; border: 0; border-top: 1px solid var(--rule); }
+.prose :not(pre) > code { padding: .1em .35em; background: #f0f0f5; font: .88em var(--mono); overflow-wrap: anywhere; }
+.prose pre { overflow-x: auto; padding: 18px 20px; border: 1px solid var(--rule); background: #fff; font: 13.5px/1.65 var(--mono); }
+.prose pre:focus-visible, .prose summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 4px; }
+.prose summary { cursor: pointer; }
+
+/* A long quoted answer, folded: its title is the way in. */
+.prose > details { border-block: 1px solid var(--rule); }
+.prose > details + details { margin-top: 0; border-top: 0; }
+.prose > details > summary { padding-block: 16px; font-weight: 600; color: var(--ink); transition: color .2s; }
+.prose > details > summary:hover { color: var(--violet); }
+.prose > details > summary::marker { color: var(--violet); }
+.prose > details > div { padding: 4px 0 28px 20px; border-left: 2px solid #e4e0fa; margin-bottom: 22px; }
+.prose > details > div > * + * { margin-top: 1.05em; }
+
+/* The files behind a section. */
+.prose .files { margin-top: 2em; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.6; }
+.prose .files h3 { margin: 0 0 10px; font: 13px var(--mono); color: var(--violet); }
+.prose .files > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 2px 16px; margin-top: 8px; }
+.prose .files p { color: var(--muted); }
+.prose .files ul { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 0; list-style: none; }
+.prose .files li { margin: 0; overflow-wrap: anywhere; }
+.prose .files details { grid-column: 2; color: var(--muted); }
+.prose .files details ul { margin-top: 4px; }
 
 .index.more { margin-top: 96px; }
 
@@ -462,6 +488,9 @@ footer nav { font-size: 14px; gap: 26px; }
   .prose figure { margin-inline: -2%; }
   .prose table { font-size: 14px; }
   .prose :is(th, td) { padding-right: 12px; }
+  .prose > details > div { padding-left: 14px; }
+  .prose .files > div { grid-template-columns: minmax(0, 1fr); }
+  .prose .files details { grid-column: 1; }
   .index.more { margin-top: 64px; }
 }
 

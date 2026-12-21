@@ -46,7 +46,7 @@ function useUpdates() {
     }
     return items
   })
-  const posts: Update[] = articles.map((article) => ({ date: article.date, kind: kinds.analysis, title: article.title, href: articleHref(article.slug) }))
+  const posts: Update[] = articles.map((article) => ({ date: article.date, kind: article.kind ?? kinds.analysis, title: article.title, href: articleHref(article.slug) }))
   return [...events, ...runs, ...posts].sort((a, b) => b.date.localeCompare(a.date))
 }
 

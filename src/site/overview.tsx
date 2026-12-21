@@ -68,7 +68,7 @@ function Analysis({ lang }: { lang: Language }) {
   const zh = lang === 'zh'
   return (
     <Card title={zh ? '分析' : 'Analysis'} href="/research/#analysis"
-      note={zh ? '推理的成本、定价与算力' : 'The cost, pricing and compute of inference'}
+      note={zh ? '模型对比，推理的成本、定价与算力' : 'Model face-offs, and the cost, pricing and compute of inference'}
       foot={<>{zh ? `${articles.length} 篇` : `${articles.length} articles`}<span>{zh ? '全部文章' : 'All articles'}</span></>}>
       <ol className="overview-articles">
         {articles.slice(0, 3).map((article) => (

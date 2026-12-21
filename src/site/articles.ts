@@ -1,19 +1,29 @@
 import type { Language } from '@/lib/language'
 import list from '@/articles/list.json'
 
-// Written by scripts/import-blog.py. Each block carries both languages, except
-// tables and figures, which the blog printed in English only.
+// Written by scripts/import-blog.py and scripts/import-togawa.py. Each block
+// carries both languages, except tables, figures and code, which come in one.
 export type Bilingual = Record<Language, string>
 
 export type Block =
   | { type: 'p'; en: string; zh: string }
-  | { type: 'h'; level: number; id: string; en: string; zh: string }
+  // short: the heading as the contents list prints it, when the full one is long.
+  | { type: 'h'; level: number; id: string; en: string; zh: string; short?: Bilingual }
   | { type: 'list'; ordered: boolean; en: string[]; zh: string[] }
   | { type: 'figure'; src: string; width: number; height: number; alt: string; caption?: Partial<Bilingual> }
   | { type: 'table'; head: string[][]; rows: string[][] }
+  | { type: 'quote'; en: string; zh: string }
+  | { type: 'code'; text: string }
+  | { type: 'rule' }
+  | { type: 'details'; title: Bilingual; open: boolean; blocks: Block[] }
+  | { type: 'files'; groups: FileGroup[] }
 
-export type ArticleSummary = { slug: string; date: string; title: Bilingual; summary: Bilingual }
-export type Article = ArticleSummary & { source: string; cover: string | null; blocks: Block[] }
+// Files published with an article: paths under base, folders after loose files.
+export type FileGroup = { label: string; base: string; paths: string[] }
+
+export type ArticleSummary = { slug: string; date: string; title: Bilingual; summary: Bilingual; kind?: Bilingual }
+// bodyLang: the running text's language, when it is the same in both versions.
+export type Article = ArticleSummary & { source: string; cover: string | null; bodyLang?: string; blocks: Block[] }
 
 export const articles: ArticleSummary[] = list
 
