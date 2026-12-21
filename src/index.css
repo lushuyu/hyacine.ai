@@ -640,6 +640,7 @@ footer nav { font-size: 14px; gap: 26px; }
   .hatb-figures dd { font-size: 24px; }
   .hatb-split ul { gap: 6px 18px; }
   .hatb-usage thead { display: none !important; }
+  .hatb-usage td small { display: block; margin: 2px 0 0; }
   .hatb .hatb-usage tr { column-gap: 0; row-gap: 6px; padding-bottom: 10px; }
   .hatb .hatb-usage tr > :not(:first-child) { flex: 0 0 25%; padding: 0; text-align: left; font-size: 14px; }
   .hatb-usage td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
