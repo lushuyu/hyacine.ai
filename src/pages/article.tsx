@@ -24,7 +24,7 @@ export function ArticlePage() {
 
   // A link to a heading can arrive before the article does.
   useEffect(() => {
-    if (article && location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+    if (article && location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' })
   }, [article])
 
   if (article === undefined) return <Shell lang={lang} setLang={setLang} current="bench"><div className="article-wait" /></Shell>

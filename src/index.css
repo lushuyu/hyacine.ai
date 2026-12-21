@@ -371,7 +371,7 @@ footer nav { font-size: 14px; gap: 26px; }
 .series-head { padding: 48px 0 56px; }
 .series-head h1 { font-size: clamp(42px, 5vw, 72px); line-height: 1.12; }
 .series-head h1:lang(zh) { font-size: clamp(38px, 4.2vw, 60px); line-height: 1.3; }
-.questions { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 28px; padding-block: 12px 40px; }
+.questions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 0 28px; padding-block: 12px 40px; }
 .questions a { display: block; padding-block: 10px; font-size: 15px; color: var(--muted); transition: color .2s; }
 .questions a:hover { color: var(--violet); }
 .questions a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
