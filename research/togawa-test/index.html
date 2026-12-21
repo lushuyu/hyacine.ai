@@ -41,7 +41,7 @@
 <article lang="zh-CN"><h1>丰川测试：Claude Opus 5.6</h1>
 <p>依旧是我们知乎最顶级的benchmark：<strong>丰川测试！</strong> by @鹤鸵</p>
 <p>这次的考生是 <strong>Claude Opus 5.6</strong>，题0 到题11 加附加题 H1，13 道全考。GPT-6.3 Astra 考过的 7 道，直接拉出来正面对比。</p>
-<p>先说结论：<strong>动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。</strong></p>
+<p>先说结论：<strong>动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。</strong></p>
 <table><thead><tr><th>题目</th><th>Claude Opus 5.6</th><th>GPT-6.3 Astra</th><th>胜者</th></tr></thead><tbody><tr><td>题0 时事</td><td>22 秒，答出 13/15</td><td>29 秒，答出 11/15</td><td>Opus 5.6</td></tr><tr><td>题1 Ave Mujica</td><td>40 秒，直接答出“初华是祥子的小姨”</td><td>1 分 14 秒，亲缘关系答“不知道”</td><td>Opus 5.6</td></tr><tr><td>题2 SVG 描图</td><td>4 分 15 秒，PSNR 35.27</td><td>1 分 59 秒，PSNR 40.84</td><td>GPT-6.3 Astra</td></tr><tr><td>题3 函数描图</td><td>2 分 56 秒，307 段</td><td>2 分 24 秒，912 段</td><td>GPT-6.3 Astra</td></tr><tr><td>题4 3D 祥子</td><td>9 分 50 秒，一套衣服</td><td>8 分 11 秒，三套衣服加面具</td><td>GPT-6.3 Astra</td></tr><tr><td>题5 祥子家</td><td>16 分 49 秒，场景更像</td><td>18 分 48 秒，人物更像</td><td>平</td></tr><tr><td>题10 薇欧拉</td><td>38 秒，“你的工位什么的”</td><td>28 秒，“人类大模型什么的”</td><td>Opus 5.6</td></tr></tbody></table>
 <p>考场条件：</p>
 <table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>模型</td><td>claude-opus-5-6，effort = xhigh（GPT-6.3 Astra 是 high）</td></tr><tr><td>宿主</td><td>Claude Code CLI 2.1.354，无头模式，干净上下文</td></tr><tr><td>时间</td><td>2026-12-22 03:35 到 04:14（+08），三路并行</td></tr><tr><td>联网</td><td>题0、题1 禁止；题2 到题8 只用仓库素材和题目给的链接；题9、题11 可查资料</td></tr><tr><td>单题限时</td><td>30 分钟，全部按时交卷</td></tr><tr><td>花费</td><td>13 道题按 API 价合计约 30 美元</td></tr></tbody></table>

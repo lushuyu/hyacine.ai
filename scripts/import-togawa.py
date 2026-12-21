@@ -104,6 +104,17 @@ def same(value):
     return {"zh": value, "en": value}
 
 
+def keep_scores(value):
+    """Scores such as 3 : 3 : 1 stay on one line."""
+    if isinstance(value, str):
+        return re.sub(r"(?<=\d) : (?=\d)", "\u00a0:\u00a0", value)
+    if isinstance(value, list):
+        return [keep_scores(v) for v in value]
+    if isinstance(value, dict):
+        return {k: v if k == "text" else keep_scores(v) for k, v in value.items()}
+    return value
+
+
 def figure(img: Tag) -> dict:
     name = os.path.splitext(os.path.basename(img["src"]))[0]
     folder = os.path.join(SOURCE, "images")
@@ -295,14 +306,15 @@ def archive(manifest: list[dict]) -> None:
 def main() -> int:
     manifest = json.load(open(os.path.join(SOURCE, "manifest.json"), encoding="utf-8"))
     body = BeautifulSoup(open(os.path.join(SOURCE, "article.html"), encoding="utf-8").read(), "lxml").body
-    article = {**ARTICLE, "source": "", "cover": None, "bodyLang": "zh-CN", "blocks": article_blocks(body, manifest)}
+    summary = keep_scores(ARTICLE)
+    article = {**summary, "source": "", "cover": None, "bodyLang": "zh-CN", "blocks": keep_scores(article_blocks(body, manifest))}
 
     with open(os.path.join(ROOT, "src", "articles", f"{SLUG}.json"), "w", encoding="utf-8") as f:
         json.dump(article, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
     index = os.path.join(ROOT, "src", "articles", "list.json")
-    entries = [a for a in json.load(open(index, encoding="utf-8")) if a["slug"] != SLUG] + [ARTICLE]
+    entries = [a for a in json.load(open(index, encoding="utf-8")) if a["slug"] != SLUG] + [summary]
     entries.sort(key=lambda a: a["date"], reverse=True)
     with open(index, "w", encoding="utf-8") as f:
         json.dump(entries, f, ensure_ascii=False, indent=1)
