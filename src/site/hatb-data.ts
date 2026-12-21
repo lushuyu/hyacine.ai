@@ -117,6 +117,9 @@ type Spend = {
   cost_per_solve?: number | null
   tps?: number
   seconds_median?: number
+  // Attempts still under way: what they have spent so far, not yet scored.
+  running?: { attempts?: number; cost?: number }
+  cost_with_running?: number
 }
 type Usage = {
   price?: { currency?: string; label?: { zh?: string; en?: string }; url?: string; per_million?: { input_hit?: number; input_miss?: number; output?: number } }
@@ -211,6 +214,8 @@ function readSpend(spend?: Spend) {
     perSolve: positive(spend.cost_per_solve),
     tps: count(spend.tps),
     seconds: count(spend.seconds_median),
+    running: count(spend.running?.attempts),
+    spent: count(spend.cost_with_running) ?? cost,
   }
 }
 
