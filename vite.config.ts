@@ -1,16 +1,18 @@
-import { readdirSync, existsSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Each article imported from the blog has its own page, research/<slug>/index.html.
+// Each article has its own page, research/<slug>/index.html; a slug can be nested
+// (togawa-test/claude-opus-5-6), and the folder above it a page as well.
 const research = fileURLToPath(new URL('./research/', import.meta.url))
 const articles = Object.fromEntries(
-  readdirSync(research, { withFileTypes: true })
-    .filter((entry) => entry.name !== 'hatb' && entry.isDirectory() && existsSync(`${research}${entry.name}/index.html`))
-    .map((entry) => [`article-${entry.name}`, `${research}${entry.name}/index.html`]),
+  readdirSync(research, { recursive: true, encoding: 'utf8' })
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('/index.html') && path !== 'hatb/index.html')
+    .map((path) => [`article-${path.slice(0, -'/index.html'.length).replaceAll('/', '-')}`, `${research}${path}`]),
 )
 
 // The built pages include HATB and the research articles. Everything under public/ — /daily/, the

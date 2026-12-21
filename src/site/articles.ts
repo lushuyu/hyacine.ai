@@ -21,11 +21,17 @@ export type Block =
 // Files published with an article: paths under base, folders after loose files.
 export type FileGroup = { label: string; base: string; paths: string[] }
 
-export type ArticleSummary = { slug: string; date: string; title: Bilingual; summary: Bilingual; kind?: Bilingual }
+// Where a list can link into an article: a heading's id and its short title.
+export type Section = Bilingual & { id: string }
+
+export type ArticleSummary = { slug: string; date: string; title: Bilingual; summary: Bilingual; kind?: Bilingual; sections?: Section[] }
 // bodyLang: the running text's language, when it is the same in both versions.
 export type Article = ArticleSummary & { source: string; cover: string | null; bodyLang?: string; blocks: Block[] }
 
 export const articles: ArticleSummary[] = list
+
+// The Togawa test is run on one model after another; each run is an article under it.
+export const togawa = { href: '/research/togawa-test/', zh: '丰川测试', en: 'The Togawa Test' }
 
 export const articleHref = (slug: string) => `/research/${slug}/`
 
@@ -38,7 +44,7 @@ export function formatDate(date: string, lang: Language) {
 }
 
 // One chunk per article, loaded by the page that shows it.
-const sources = import.meta.glob<Article>(['/src/articles/*.json', '!/src/articles/list.json'], { import: 'default' })
+const sources = import.meta.glob<Article>(['/src/articles/**/*.json', '!/src/articles/list.json'], { import: 'default' })
 
 export function loadArticle(slug: string) {
   const load = sources[`/src/articles/${slug}.json`]

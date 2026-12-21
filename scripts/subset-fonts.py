@@ -40,12 +40,12 @@ FONTS = {
 def copy_text() -> str:
     files = glob.glob(os.path.join(ROOT, "src", "**", "*.tsx"), recursive=True)
     files = [f for f in files if "liquid-glass" not in f]
-    files += [os.path.join(ROOT, p, "index.html") for p in ("", "research", "research/hatb", "cerydra")]
+    files += [os.path.join(ROOT, p, "index.html") for p in ("", "research", "research/hatb", "research/togawa-test", "cerydra")]
     files.append(os.path.join(ROOT, "src", "site", "hatb-data.ts"))
     text = "".join(io.open(f, encoding="utf-8").read() for f in files)
     # Articles: only what is set in the site's fonts. Their running text uses
     # the reader's system font, so a few thousand characters stay out of these.
-    for path in glob.glob(os.path.join(ROOT, "src", "articles", "*.json")):
+    for path in glob.glob(os.path.join(ROOT, "src", "articles", "**", "*.json"), recursive=True):
         if os.path.basename(path) == "list.json":
             continue
         article = json.load(io.open(path, encoding="utf-8"))

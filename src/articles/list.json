@@ -1,6 +1,6 @@
 [
  {
-  "slug": "togawa-test",
+  "slug": "togawa-test/claude-opus-5-6",
   "date": "2026-12-22",
   "kind": {
    "zh": "评测",
@@ -13,7 +13,79 @@
   "summary": {
    "zh": "13 道题全考。动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。",
    "en": "All 13 questions. Opus 5.6 wins on words and reasoning, GPT-6.3 Astra on drawing and modelling. The seven they both sat end 3 : 3 : 1."
-  }
+  },
+  "sections": [
+   {
+    "id": "q0",
+    "zh": "题0 时事",
+    "en": "Q0 Current affairs"
+   },
+   {
+    "id": "q1",
+    "zh": "题1 Ave Mujica",
+    "en": "Q1 Ave Mujica"
+   },
+   {
+    "id": "q2",
+    "zh": "题2 SVG 描图",
+    "en": "Q2 SVG tracing"
+   },
+   {
+    "id": "q3",
+    "zh": "题3 函数描图",
+    "en": "Q3 Tracing with functions"
+   },
+   {
+    "id": "q4",
+    "zh": "题4 3D 祥子",
+    "en": "Q4 Sakiko in 3D"
+   },
+   {
+    "id": "q5",
+    "zh": "题5 祥子家",
+    "en": "Q5 Sakiko’s home"
+   },
+   {
+    "id": "q6",
+    "zh": "题6 爱音手势",
+    "en": "Q6 Anon’s gesture"
+   },
+   {
+    "id": "q7",
+    "zh": "题7 galgame",
+    "en": "Q7 Visual novel"
+   },
+   {
+    "id": "q8",
+    "zh": "题8 写故事",
+    "en": "Q8 Stories"
+   },
+   {
+    "id": "q9",
+    "zh": "题9 角色文档",
+    "en": "Q9 Character files"
+   },
+   {
+    "id": "q10",
+    "zh": "题10 薇欧拉",
+    "en": "Q10 Viola"
+   },
+   {
+    "id": "q11",
+    "zh": "题11 出题",
+    "en": "Q11 Setting an exam"
+   },
+   {
+    "id": "h1",
+    "zh": "附加题 H1",
+    "en": "Bonus H1"
+   },
+   {
+    "id": "summary",
+    "zh": "总结",
+    "en": "Summary"
+   }
+  ]
  },
  {
   "slug": "kimi-compute-mountain",
