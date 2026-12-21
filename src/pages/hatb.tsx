@@ -381,7 +381,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
       </div>
       {total && (
         <dl className="hatb-figures">
-          <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.spent, currency)}<small>{currency}</small>{total.running ? <small>{zh ? `+${total.running} 在跑` : `+${total.running} running`}</small> : null}</dd></div>
+          <div><dt>{zh ? '合计' : 'Total'}</dt><dd>{money(total.spent, currency)}<small>{currency}</small></dd></div>
           <div><dt>{zh ? '已用 token' : 'Tokens used'}</dt><dd>{short(total.tokens)}</dd></div>
           <div><dt>{zh ? '单路生成 TPS' : 'Generation TPS per request'}</dt><dd>{total.tps === undefined ? '—' : Math.round(total.tps).toLocaleString('en-US')}<small>tok/s</small></dd></div>
         </dl>
@@ -421,7 +421,7 @@ function UsageSection({ usage, lang }: { usage: Usage; lang: Language }) {
                 <td data-label={head[2]}>{percent(row.rate)}</td>
                 <td data-label={head[3]}>{short(row.tokens)}</td>
                 <td data-label={head[4]}>{row.tps === undefined ? '—' : Math.round(row.tps)}</td>
-                <td data-label={head[5]}>{money(row.spent, currency)}{row.running ? <small>{zh ? `+${row.running} 在跑` : `+${row.running} running`}</small> : null}</td>
+                <td data-label={head[5]}>{money(row.spent, currency)}</td>
                 <td data-label={head[6]}>{money(row.perAttempt, currency)}</td>
                 <td data-label={head[7]}>{money(row.perSolve, currency)}</td>
               </tr>

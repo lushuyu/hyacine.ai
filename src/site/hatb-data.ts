@@ -118,7 +118,7 @@ type Spend = {
   tps?: number
   seconds_median?: number
   // Attempts still under way: what they have spent so far, not yet scored.
-  running?: { attempts?: number; cost?: number }
+  running?: { attempts?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number }; cost?: number }
   cost_with_running?: number
 }
 type Usage = {
@@ -198,7 +198,12 @@ function readProgress(progress: Progress | undefined, families: string[]) {
 
 function readSpend(spend?: Spend) {
   if (!spend) return undefined
-  const parts = [count(spend.tokens?.output), count(spend.tokens?.input_miss), count(spend.tokens?.input_hit)]
+  // Tokens include what attempts still running have used so far, as the cost does.
+  const keys = ['output', 'input_miss', 'input_hit'] as const
+  const parts = keys.map((k) => {
+    const done = count(spend.tokens?.[k]), live = count(spend.running?.tokens?.[k])
+    return done === undefined && live === undefined ? undefined : (done ?? 0) + (live ?? 0)
+  })
   const tokens = parts.every((n) => n === undefined) ? undefined : parts.reduce<number>((a, b) => a + (b ?? 0), 0)
   const attempts = count(spend.attempts)
   const cost = count(spend.cost)
@@ -214,7 +219,6 @@ function readSpend(spend?: Spend) {
     perSolve: positive(spend.cost_per_solve),
     tps: count(spend.tps),
     seconds: count(spend.seconds_median),
-    running: count(spend.running?.attempts),
     spent: count(spend.cost_with_running) ?? cost,
   }
 }
