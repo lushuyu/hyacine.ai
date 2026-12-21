@@ -42,20 +42,20 @@
   Cache-Control: public, max-age=300, must-revalidate
 
 # The Togawa test's raw files (scripts/fetch-files.mjs): text opens in the browser.
-/research/togawa-test/files/*.md
+/research/togawa-test/claude-opus-5-6/files/*.md
   Content-Type: text/plain; charset=utf-8
 
-/research/togawa-test/files/*.txt
+/research/togawa-test/claude-opus-5-6/files/*.txt
   Content-Type: text/plain; charset=utf-8
 
-/research/togawa-test/files/*.py
+/research/togawa-test/claude-opus-5-6/files/*.py
   Content-Type: text/plain; charset=utf-8
 
-/research/togawa-test/files/*.tpl
+/research/togawa-test/claude-opus-5-6/files/*.tpl
   Content-Type: text/plain; charset=utf-8
 
-/research/togawa-test/files/*.in
+/research/togawa-test/claude-opus-5-6/files/*.in
   Content-Type: text/plain; charset=utf-8
 
-/research/togawa-test/files/*.sh
+/research/togawa-test/claude-opus-5-6/files/*.sh
   Content-Type: text/plain; charset=utf-8

@@ -3,11 +3,11 @@ import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useLanguage, type Language } from '@/lib/language'
 import { ArticleList } from '@/site/article-list'
-import { articles, formatDate, loadArticle, type Article, type Block, type FileGroup } from '@/site/articles'
+import { articles, formatDate, loadArticle, togawa, type Article, type Block, type FileGroup } from '@/site/articles'
 import { Arrow } from '@/site/marks'
 import { Shell } from '@/site/shell'
 
-const slug = location.pathname.split('/').filter(Boolean)[1] ?? ''
+const slug = location.pathname.split('/').filter(Boolean).slice(1).join('/')
 
 export function ArticlePage() {
   const [lang, setLang] = useLanguage()
@@ -47,7 +47,9 @@ export function ArticlePage() {
     <Shell lang={lang} setLang={setLang} current="bench">
       <article className={`article${headings.length ? '' : ' plain'}`}>
         <header className="article-head">
-          <a href="/research/" className="return"><Arrow direction="left" />Hyacine Research</a>
+          {slug.startsWith('togawa-test/')
+            ? <a href={togawa.href} className="return"><Arrow direction="left" />{togawa[lang]}</a>
+            : <a href="/research/" className="return"><Arrow direction="left" />Hyacine Research</a>}
           <p className="kicker">
             <span>{article.kind?.[lang] ?? (zh ? '分析' : 'Analysis')}</span>
             <time dateTime={article.date}>{formatDate(article.date, lang)}</time>

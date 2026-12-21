@@ -1,5 +1,5 @@
 {
- "slug": "togawa-test",
+ "slug": "togawa-test/claude-opus-5-6",
  "date": "2026-12-22",
  "kind": {
   "zh": "评测",
@@ -297,7 +297,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q0/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q0/",
      "paths": [
       "answer.md",
       "log.md"
@@ -305,7 +305,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q0/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q0/",
      "paths": [
       "answer.md",
       "log.md"
@@ -573,7 +573,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q1/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q1/",
      "paths": [
       "answer.md",
       "log.md"
@@ -581,7 +581,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q1/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q1/",
      "paths": [
       "answer.md",
       "log.md"
@@ -607,7 +607,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q2.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q2.webp",
    "width": 2100,
    "height": 1318,
    "alt": "题2 对比：原图、Claude Opus 5.6 与 GPT-6.3 Astra 的 SVG 描图，下排为刘海放大"
@@ -649,7 +649,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q2/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q2/",
      "paths": [
       "compare.png",
       "sakiko.svg",
@@ -660,7 +660,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q2/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q2/",
      "paths": [
       "sakiko.svg",
       "trace.py",
@@ -687,7 +687,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q3.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q3.webp",
    "width": 2100,
    "height": 1680,
    "alt": "题3 对比：两个模型的函数描图，拉格朗日版与直线圆弧版"
@@ -707,7 +707,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q3/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q3/",
      "paths": [
       "index.html",
       "desmos.txt",
@@ -724,7 +724,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q3/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q3/",
      "paths": [
       "index.html",
       "curves.py",
@@ -754,7 +754,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q4.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q4.webp",
    "width": 2100,
    "height": 3114,
    "alt": "题4 对比：两个模型的 3D 祥子，正面、背面与特写"
@@ -779,7 +779,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q4/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q4/",
      "paths": [
       "index.html",
       "preview-face.png",
@@ -791,7 +791,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q4/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q4/",
      "paths": [
       "index.html",
       "mask.png",
@@ -819,7 +819,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q5-views.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q5-views.webp",
    "width": 2100,
    "height": 2234,
    "alt": "题5 对比：按动画截图机位渲染的祥子家"
@@ -831,7 +831,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q5-plan.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q5-plan.webp",
    "width": 2100,
    "height": 1983,
    "alt": "题5 对比：平面图与剖切鸟瞰"
@@ -856,7 +856,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q5/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q5/",
      "paths": [
       "index.html",
       "compare.png",
@@ -876,7 +876,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q5/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q5/",
      "paths": [
       "index.html",
       "README.md",
@@ -912,7 +912,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q6.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q6.webp",
    "width": 2100,
    "height": 1623,
    "alt": "题6：Claude Opus 5.6 的千早爱音手势模型"
@@ -927,7 +927,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q6/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q6/",
      "paths": [
       "index.html",
       "anon_heart_hands.glb",
@@ -968,7 +968,7 @@
   },
   {
    "type": "figure",
-   "src": "/research/togawa-test/q7.webp",
+   "src": "/research/togawa-test/claude-opus-5-6/q7.webp",
    "width": 2100,
    "height": 1623,
    "alt": "题7：galgame《第二声部》的画面"
@@ -1008,7 +1008,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q7/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q7/",
      "paths": [
       "index.html",
       "log.md",
@@ -1906,7 +1906,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q8/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q8/",
      "paths": [
       "1-story.md",
       "2-story.md",
@@ -2762,7 +2762,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q9/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q9/",
      "paths": [
       "agent-design.md",
       "characters.md",
@@ -2838,7 +2838,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q10/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q10/",
      "paths": [
       "answer.md",
       "log.md"
@@ -2846,7 +2846,7 @@
     },
     {
      "label": "GPT-6.3 Astra",
-     "base": "/research/togawa-test/files/gpt-6.3-astra/q10/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/gpt-6.3-astra/q10/",
      "paths": [
       "answer.md",
       "log.md"
@@ -3920,7 +3920,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/q11/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/q11/",
      "paths": [
       "check.py",
       "exam.md",
@@ -4191,7 +4191,7 @@
    "groups": [
     {
      "label": "Claude Opus 5.6",
-     "base": "/research/togawa-test/files/opus-5.6/h1/",
+     "base": "/research/togawa-test/claude-opus-5-6/files/opus-5.6/h1/",
      "paths": [
       "story.md",
       "log.md"

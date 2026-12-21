@@ -6,11 +6,11 @@
 The source folder (default ~/work/togawa-site) holds article.html, images/,
 files/<model>/<question>/ and manifest.json. This writes
 
-- src/articles/togawa-test.json       the article as blocks; its text is Chinese
+- src/articles/<slug>.json            the article as blocks; its text is Chinese
                                       in both versions of the page
 - src/articles/list.json              its entry in the index
-- research/togawa-test/index.html     the page
-- public/research/togawa-test/        the figures, as WebP
+- research/<slug>/index.html          the page
+- public/research/<slug>/             the figures, as WebP
 - togawa-test-files.tar.gz            the models' files, outside the repository
                                       (next to the source folder's article.html)
 
@@ -18,6 +18,9 @@ The models' files are too large for git. The archive is an asset of the GitHub
 release named in scripts/fetch-files.mjs, which unpacks it into dist/ on every
 build. After changing files: rerun this, upload the archive, and put the
 SHA-256 printed here into fetch-files.mjs.
+
+research/togawa-test/ itself, the list of every such test, is a page of its own
+(src/pages/togawa.tsx) that reads list.json.
 
 Needs BeautifulSoup, lxml and Pillow. Run scripts/subset-fonts.py afterwards.
 """
@@ -40,7 +43,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/work/togawa-site")
-SLUG = "togawa-test"
+SLUG = "togawa-test/claude-opus-5-6"
 FILES = f"/research/{SLUG}/files"
 
 spec = importlib.util.spec_from_file_location("import_blog", os.path.join(ROOT, "scripts", "import-blog.py"))
@@ -289,7 +292,7 @@ def plain(blocks: list[dict]) -> str:
 
 def archive(manifest: list[dict]) -> None:
     """files/ as a reproducible .tar.gz, only what the manifest lists."""
-    path = os.path.join(SOURCE, f"{SLUG}-files.tar.gz")
+    path = os.path.join(SOURCE, "togawa-test-files.tar.gz")
     with open(path, "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as zipped, \
             tarfile.open(fileobj=zipped, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for name in sorted(f["path"] for f in manifest):
@@ -307,9 +310,13 @@ def main() -> int:
     manifest = json.load(open(os.path.join(SOURCE, "manifest.json"), encoding="utf-8"))
     body = BeautifulSoup(open(os.path.join(SOURCE, "article.html"), encoding="utf-8").read(), "lxml").body
     summary = keep_scores(ARTICLE)
-    article = {**summary, "source": "", "cover": None, "bodyLang": "zh-CN", "blocks": keep_scores(article_blocks(body, manifest))}
+    # The test's own page links to each question.
+    summary["sections"] = [{"id": key, "zh": zh, "en": en} for key, (zh, _, en) in QUESTIONS.items()]
+    article = {**keep_scores(ARTICLE), "source": "", "cover": None, "bodyLang": "zh-CN", "blocks": keep_scores(article_blocks(body, manifest))}
 
-    with open(os.path.join(ROOT, "src", "articles", f"{SLUG}.json"), "w", encoding="utf-8") as f:
+    target = os.path.join(ROOT, "src", "articles", f"{SLUG}.json")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as f:
         json.dump(article, f, ensure_ascii=False, indent=1)
         f.write("\n")
 

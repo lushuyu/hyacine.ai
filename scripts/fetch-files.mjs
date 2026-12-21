@@ -11,7 +11,7 @@ const sha256 = 'f66973b7b6a2408ef1d3fb1c54d97372b051577bb32a69601d33cf13dcfbdb36
 
 const cache = 'node_modules/.cache/hyacine'
 const archive = `${cache}/${sha256}.tar.gz`
-const target = 'dist/research/togawa-test'
+const target = 'dist/research/togawa-test/claude-opus-5-6'
 const digest = (data) => createHash('sha256').update(data).digest('hex')
 
 if (!existsSync(archive) || digest(readFileSync(archive)) !== sha256) {
