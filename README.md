@@ -43,6 +43,7 @@ The build runs TypeScript and Vite 8 with React 19 and Tailwind CSS v4.
 | `src/site/figure.tsx`, `src/art/` | Animated markers, pause control and original WebP illustrations |
 | `src/lib/language.ts` | Chinese default, document language and shared `localStorage['hy-lang']` preference (`zh` or `en`) |
 | `src/index.css` | Fonts, colour, responsive layout and illustration motion |
+| `scripts/import-togawa.py`, `scripts/fetch-files.mjs` | The Togawa test article, and its raw files, which the build unpacks into `dist/` from a GitHub release |
 | `src/components/liquid-glass/` | Verbatim Liquid Glass UI components |
 | `public/fonts/` | Local WOFF2 subsets and their SIL Open Font Licenses |
 | `public/daily/index.html`, `public/landing/*.jsx`, `public/site.css` | Original Daily site using React 18 UMD and Babel Standalone |

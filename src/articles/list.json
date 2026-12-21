@@ -1,5 +1,21 @@
 [
  {
+  "slug": "togawa-test",
+  "date": "2026-12-22",
+  "kind": {
+   "zh": "评测",
+   "en": "Benchmark"
+  },
+  "title": {
+   "zh": "丰川测试：Claude Opus 5.6",
+   "en": "The Togawa Test: Claude Opus 5.6"
+  },
+  "summary": {
+   "zh": "13 道题全考。动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。",
+   "en": "All 13 questions. Opus 5.6 wins on words and reasoning, GPT-6.3 Astra on drawing and modelling. The seven they both sat end 3 : 3 : 1."
+  }
+ },
+ {
   "slug": "kimi-compute-mountain",
   "date": "2026-12-12",
   "title": {
