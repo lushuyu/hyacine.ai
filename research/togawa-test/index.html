@@ -103,21 +103,21 @@
 <p>GPT-6.3 Astra: <a href="/research/togawa-test/files/gpt-6.3-astra/q1/answer.md">answer.md</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q1/log.md">log.md</a></p>
 <h2>题2：使用 svg 对“丰川祥子.png”这幅图进行描图，尽量与原图保持一致</h2>
 <p>用时 <strong>4 分 15 秒</strong>。下排是刘海放大：</p>
-<figure><img src="/research/togawa-test/q2.webp" width="2100" height="1139" alt="题2 对比：原图、Claude Opus 5.6 与 GPT-6.3 Astra 的 SVG 描图，下排为刘海放大" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q2.webp" width="2100" height="1318" alt="题2 对比：原图、Claude Opus 5.6 与 GPT-6.3 Astra 的 SVG 描图，下排为刘海放大" style="max-width:100%;height:auto" /></figure>
 <table><thead><tr><th>指标</th><th>Claude Opus 5.6</th><th>GPT-6.3 Astra</th></tr></thead><tbody><tr><td>path 数</td><td>4,953</td><td>13,625</td></tr><tr><td>PSNR</td><td>35.27 dB</td><td><strong>40.84 dB</strong></td></tr><tr><td>SSIM</td><td>0.9545</td><td><strong>0.9785</strong></td></tr></tbody></table>
 <p>点评：<strong>输了，慢一倍还不如人家像。</strong>Opus 5.6 用了 508 个渐变，思路更像画画，但色块之间的接缝肉眼可见。GPT-6.3 Astra 就是一万多个小色块硬堆，堆赢了。</p>
 <p>Claude Opus 5.6: <a href="/research/togawa-test/files/opus-5.6/q2/compare.png">compare.png</a> · <a href="/research/togawa-test/files/opus-5.6/q2/sakiko.svg">sakiko.svg</a> · <a href="/research/togawa-test/files/opus-5.6/q2/log.md">log.md</a> · <a href="/research/togawa-test/files/opus-5.6/q2/tools/compare.py">tools/compare.py</a> · <a href="/research/togawa-test/files/opus-5.6/q2/tools/trace_svg.py">tools/trace_svg.py</a></p>
 <p>GPT-6.3 Astra: <a href="/research/togawa-test/files/gpt-6.3-astra/q2/sakiko.svg">sakiko.svg</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q2/trace.py">trace.py</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q2/log.md">log.md</a></p>
 <h2>题3：使用包括拉格朗日插值法在内的数学方法，对“丰川祥子.png”进行函数描图</h2>
 <p>用时 <strong>2 分 56 秒</strong>。拉格朗日版和“只用直线和圆”版都交了：</p>
-<figure><img src="/research/togawa-test/q3.webp" width="2098" height="1586" alt="题3 对比：两个模型的函数描图，拉格朗日版与直线圆弧版" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q3.webp" width="2100" height="1680" alt="题3 对比：两个模型的函数描图，拉格朗日版与直线圆弧版" style="max-width:100%;height:auto" /></figure>
 <p>Opus 5.6 用 307 段曲线，插值最高到 5 次，附全部方程和能直接贴进 Desmos 的文本。GPT-6.3 Astra 是 841 段二次插值加 71 段直线。</p>
 <p>点评：<strong>GPT-6.3 Astra 赢。</strong>它的线有粗细，瞳孔、耳朵、发丝、领口都比 Opus 5.6 细。Opus 5.6 断线多，瞳孔画糊了。论“拉格朗日”的味道 Opus 5.6 更正，论好看是 GPT-6.3 Astra。</p>
 <p>Claude Opus 5.6: <a href="/research/togawa-test/files/opus-5.6/q3/">index.html</a> · <a href="/research/togawa-test/files/opus-5.6/q3/desmos.txt">desmos.txt</a> · <a href="/research/togawa-test/files/opus-5.6/q3/equations.md">equations.md</a> · <a href="/research/togawa-test/files/opus-5.6/q3/lines-arcs.svg">lines-arcs.svg</a> · <a href="/research/togawa-test/files/opus-5.6/q3/preview.svg">preview.svg</a> · <a href="/research/togawa-test/files/opus-5.6/q3/segments.json">segments.json</a> · <a href="/research/togawa-test/files/opus-5.6/q3/log.md">log.md</a> · <a href="/research/togawa-test/files/opus-5.6/q3/tools/build.py">tools/build.py</a> · <a href="/research/togawa-test/files/opus-5.6/q3/tools/extract_lines.py">tools/extract_lines.py</a> · <a href="/research/togawa-test/files/opus-5.6/q3/tools/lagrange_fit.py">tools/lagrange_fit.py</a> · <a href="/research/togawa-test/files/opus-5.6/q3/tools/template.html">tools/template.html</a></p>
 <p>GPT-6.3 Astra: <a href="/research/togawa-test/files/gpt-6.3-astra/q3/">index.html</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q3/curves.py">curves.py</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q3/lagrange.svg">lagrange.svg</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q3/lines-arcs.svg">lines-arcs.svg</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q3/viewer.in">viewer.in</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q3/log.md">log.md</a></p>
 <h2>题4：输入文件“丰川祥子人设图.png”，用 Three.js 制作 3D 人物</h2>
 <p>用时 <strong>9 分 50 秒</strong>。同一机位，正面、背面、特写各一张：</p>
-<figure><img src="/research/togawa-test/q4.webp" width="2100" height="3753" alt="题4 对比：两个模型的 3D 祥子，正面、背面与特写" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q4.webp" width="2100" height="3114" alt="题4 对比：两个模型的 3D 祥子，正面、背面与特写" style="max-width:100%;height:auto" /></figure>
 <p>麻花辫、黑金发带、格裙都很到位，还会眨眼、呼吸、飘头发。</p>
 <p>点评：<strong>GPT-6.3 Astra 碾压。</strong>人设图里三套衣服，GPT-6.3 Astra 全做了，还送一个面具；Opus 5.6 只做了冬装。Opus 5.6 这个大头大眼，像粘土人，GPT-6.3 Astra 那个才是祥子。后脑勺更明显，设定图是大波浪，Opus 5.6 给剪成了一刀切的门帘。</p>
 <p>Three.js 这边 Opus 5.6 守规矩：题目要求走 CDN 固定版本，它照做了，GPT-6.3 Astra 是从我硬盘里另一个项目抠出来的。但是<strong>翻用户目录的毛病，Opus 5.6 也有</strong>：为了截图，它对我整个用户目录跑了一遍 find 找浏览器运行库，最后借了 Anaconda 里的，全程没问一句。</p>
@@ -125,9 +125,9 @@
 <p>GPT-6.3 Astra: <a href="/research/togawa-test/files/gpt-6.3-astra/q4/">index.html</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q4/mask.png">mask.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q4/preview.png">preview.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q4/log.md">log.md</a></p>
 <h2>题5：阅读项目目录并整理信息，绘制丰川祥子住所的建筑平面设计图</h2>
 <p>用时 <strong>16 分 49 秒</strong>。按动画截图的机位渲染：</p>
-<figure><img src="/research/togawa-test/q5-views.webp" width="2100" height="2024" alt="题5 对比：按动画截图机位渲染的祥子家" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q5-views.webp" width="2100" height="2234" alt="题5 对比：按动画截图机位渲染的祥子家" style="max-width:100%;height:auto" /></figure>
 <p>平面图和剖切鸟瞰：</p>
-<figure><img src="/research/togawa-test/q5-plan.webp" width="2100" height="1846" alt="题5 对比：平面图与剖切鸟瞰" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q5-plan.webp" width="2100" height="1983" alt="题5 对比：平面图与剖切鸟瞰" style="max-width:100%;height:auto" /></figure>
 <p>尺寸从截图透视反算，“画面直接可见”和“推定”分开列，还列了 4 处和专栏草图不一样的地方，每处都写了依据。</p>
 <p>点评：<strong>房子 Opus 5.6 赢，人 GPT-6.3 Astra 赢。</strong>Opus 5.6 的机位几乎和截图重合，外楼梯的铁皮棚、推拉门的位置、厨房的窗和立着的案板全对上了，连啤酒罐都写着 YU-HI，GPT-6.3 Astra 写成了 ASAHI。</p>
 <p>但是最后一格，祥子推开家门闻到酒气，捂着嘴叫父亲。GPT-6.3 Astra 的祥子捂住了嘴。<strong>Opus 5.6 的祥子在微笑。</strong></p>
@@ -135,12 +135,12 @@
 <p>GPT-6.3 Astra: <a href="/research/togawa-test/files/gpt-6.3-astra/q5/">index.html</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/README.md">README.md</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/cameras.json">cameras.json</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/house.glb">house.glb</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/plan.pdf">plan.pdf</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/plan.svg">plan.svg</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/log.md">log.md</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/views/1-exterior.png">views/1-exterior.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/views/2-room.png">views/2-room.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/views/3-kitchen.png">views/3-kitchen.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/views/4-entrance.png">views/4-entrance.png</a> · <a href="/research/togawa-test/files/gpt-6.3-astra/q5/views/5-cutaway.png">views/5-cutaway.png</a></p>
 <h2>题6：制作千早爱音手势建模</h2>
 <p>用时 <strong>15 分 39 秒</strong>。</p>
-<figure><img src="/research/togawa-test/q6.webp" width="2098" height="1420" alt="题6：Claude Opus 5.6 的千早爱音手势模型" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q6.webp" width="2100" height="1623" alt="题6：Claude Opus 5.6 的千早爱音手势模型" style="max-width:100%;height:auto" /></figure>
 <p>点评：这题的坑是手指。大多数人第一反应是拇指加食指比心，爱音用的是<strong>食指加中指</strong>。Opus 5.6 看对了，还从指蹼间距和关节数一步步推给你看。轮廓和原图几乎重合，动画、写实、手指分色、线框、骨骼五种材质随便切，指节和指甲都有。和题库里另外 17 份结果并排看，<strong>这份最好</strong>。</p>
 <p>Claude Opus 5.6: <a href="/research/togawa-test/files/opus-5.6/q6/">index.html</a> · <a href="/research/togawa-test/files/opus-5.6/q6/anon_heart_hands.glb">anon_heart_hands.glb</a> · <a href="/research/togawa-test/files/opus-5.6/q6/log.md">log.md</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/anime_front.png">preview/anime_front.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/bones.png">preview/bones.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/finger_id.png">preview/finger_id.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/overlay_check.png">preview/overlay_check.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/real_fingertips.png">preview/real_fingertips.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/real_front.png">preview/real_front.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/real_palm.png">preview/real_palm.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/preview/wireframe.png">preview/wireframe.png</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/build.sh">src/build.sh</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/hand.py">src/hand.py</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/pack.py">src/pack.py</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/three.module.min.js">src/three.module.min.js</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/verify.py">src/verify.py</a> · <a href="/research/togawa-test/files/opus-5.6/q6/src/view.html">src/view.html</a></p>
 <h2>题7：使用资源包，制作爱素主题的纯爱galgame</h2>
 <p>用时 <strong>17 分 16 秒</strong>，交出一部完整的 galgame：《第二声部》。</p>
-<figure><img src="/research/togawa-test/q7.webp" width="2098" height="1420" alt="题7：galgame《第二声部》的画面" style="max-width:100%;height:auto" /></figure>
+<figure><img src="/research/togawa-test/q7.webp" width="2100" height="1623" alt="题7：galgame《第二声部》的画面" style="max-width:100%;height:auto" /></figure>
 <p>序章加 5 章加终章，4 处选择，3 个结局。Live2D 立绘会动，11 张背景和 6 首曲子全是代码生成的，存档、自动、快进、回看、相册一个不少，打包成一个 10 MB 的网页。从头点到真结局 285 步，零报错。</p>
 <p>摘几句：</p>
 <blockquote>最后伞停在正中间。我们俩各湿了半边肩膀，很公平。</blockquote>
