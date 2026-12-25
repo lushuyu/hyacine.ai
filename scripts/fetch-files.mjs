@@ -25,3 +25,18 @@ if (!existsSync(archive) || digest(readFileSync(archive)) !== sha256) {
 mkdirSync(target, { recursive: true })
 execFileSync('tar', ['-xzf', archive, '-C', target])
 console.log(`${target}/files unpacked`)
+
+// The visual novel asks jsDelivr for the Live2D runtime and falls back to its
+// own identical copy after 4 seconds, without cancelling the request. A copy
+// that arrives later replaces the runtime in use, and the characters freeze.
+// The served page uses its own copy only; the archive keeps the original.
+const novel = `${target}/files/opus-5.6/q7/index.html`
+const page = readFileSync(novel, 'utf8')
+// The game itself is a later element, so wait for the page to be parsed; not for
+// DOMContentLoaded, which a slow analytics script would hold up.
+const ownCopy = "await new Promise(r=>document.addEventListener('readystatechange',r,{once:true}));\nrun("
+const start = page.indexOf('// Live2D Cubism 2 运行时：优先 CDN')
+const call = 'if(!window.Live2D)run('
+const end = page.indexOf(call, start)
+if (start < 0 || end < 0 || end - start > 700) throw new Error(`${novel}: the runtime loader is not where it was`)
+writeFileSync(novel, page.slice(0, start) + ownCopy + page.slice(end + call.length))
