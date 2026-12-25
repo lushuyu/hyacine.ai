@@ -149,6 +149,9 @@ function estimate(value?: Partial<Estimate>): Estimate | undefined {
   }
 }
 
+// A rate from a handful of attempts says nothing: figures wait for this many in every family.
+const least = 5
+
 function positive(value?: number | null) {
   return value != null && Number.isFinite(value) && value > 0 ? value : undefined
 }
@@ -250,10 +253,13 @@ function readResults(data: Results) {
     ? counts.reduce((a, b) => a + b, 0) : undefined
 
   const models = Object.entries(data.models).map(([id, model]) => {
-    const rows = teams.map((team) => model.hati?.[team])
     const runs = model.usage?.runs ?? {}
+    const enough = (code: Config, keys = families) => keys.every((key) => (runs[code + '@1/' + key]?.attempts ?? 0) >= least)
+    const gain = (team: Team, value?: Gain, keys = families) => (enough('S0', keys) && enough(team, keys) ? value : undefined)
+    const rows = teams.map((team) => gain(team, model.hati?.[team]) as Breakdown | undefined)
     // Pass rate against mean cost per attempt, one point per configuration.
-    const points = (suffix: string) => configs.flatMap((code): Point[] => {
+    const points = (suffix: string, keys = families) => configs.flatMap((code): Point[] => {
+      if (!enough(code, keys)) return []
       const spend = runs[code + '@1' + suffix]
       const cost = positive(spend?.cost_per_attempt)
       const rate = spend?.pass_rate
@@ -275,11 +281,11 @@ function readResults(data: Results) {
       key, gains: rows.map((row) => estimate(row?.divisibility?.[key])),
     }))
     const panels = families.map((key) => {
-      const gains = rows.map((row) => row?.families?.[key])
-      return { key, name: data.families?.[key] ?? key, gains: gains.map(estimate), points: points('/' + key), costs: costs('/' + key, gains) }
+      const gains = teams.map((team) => gain(team, model.hati?.[team]?.families?.[key], [key]))
+      return { key, name: data.families?.[key] ?? key, gains: gains.map(estimate), points: points('/' + key, [key]), costs: costs('/' + key, gains) }
     })
     const all = { key: 'all', gains: pooled, points: points(''), costs: costs('', rows) }
-    return { id, name: model.name ?? id, pooled, all, divisibility, panels, progress: readProgress(model.progress, families), usage: readUsage(model.usage) }
+    return { id, name: model.name ?? id, solo: enough('S0') ? readSpend(runs['S0@1'])?.rate : undefined, pooled, all, divisibility, panels, progress: readProgress(model.progress, families), usage: readUsage(model.usage) }
   })
   return { sample: data.sample === true, models, tasks }
 }
