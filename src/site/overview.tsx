@@ -24,7 +24,8 @@ function Card({ title, note, foot, href, children }: { title: string; note: stri
 function Teams({ lang }: { lang: Language }) {
   const zh = lang === 'zh'
   const { models } = useHatb()
-  const { done, planned } = models[0].progress.total
+  const done = models.reduce((sum, { progress }) => sum + progress.total.done, 0)
+  const planned = models.reduce((sum, { progress }) => sum + progress.total.planned, 0)
   return (
     <Card title={zh ? '智能体团队' : 'Agent teams'} href="/research/hatb/"
       note={zh ? 'HATI：团队比单干多解出的百分点 · 越高越好' : 'HATI: points gained over a single agent · Higher is better'}

@@ -126,7 +126,7 @@ type Usage = {
   total?: Spend
   runs?: Record<string, Spend>
 }
-type Model = {
+type RawModel = {
   name?: string
   hati?: Partial<Record<Team, Breakdown>>
   progress?: Progress
@@ -136,7 +136,7 @@ type Results = {
   sample?: boolean
   families?: Record<string, string>
   n_tasks?: Record<string, number>
-  models: Record<string, Model>
+  models: Record<string, RawModel>
 }
 
 export type Gains = (Estimate | undefined)[]
@@ -284,7 +284,8 @@ function readResults(data: Results) {
   return { sample: data.sample === true, models, tasks }
 }
 
-export type Panel = ReturnType<typeof readResults>['models'][number]['panels'][number]
+export type Model = ReturnType<typeof readResults>['models'][number]
+export type Panel = Model['panels'][number]
 export type Costs = Panel['costs']
 const placeholder = readResults({
   families: { tbsci: 'Terminal-Bench-Science 0.1', sab: 'ScienceAgentBench' },
@@ -318,6 +319,8 @@ export type Live = {
   }
   cost?: { usd?: number; tokens?: { output?: number; input_miss?: number; input_hit?: number } }
   running?: Running[]
+  // The same figures for each model, by its id; those above are the first model's.
+  models?: Record<string, Live>
 }
 
 async function json(url: string, timeout: number) {
