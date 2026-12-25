@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Import the Togawa test write-up into Hyacine Research.
 
-    ~/anaconda3/bin/python scripts/import-togawa.py [source folder]
+    ~/anaconda3/bin/python scripts/import-togawa.py <run> <source folder>
 
-The source folder (default ~/work/togawa-site) holds article.html, images/,
-files/<model>/<question>/ and manifest.json. This writes
+<run> is a key of RUNS below, such as claude-opus-5-6. The source folder holds
+article.html, images/, files/<model>/<question>/ and manifest.json. This writes
 
 - src/articles/<slug>.json            the article as blocks; its text is Chinese
                                       in both versions of the page
 - src/articles/list.json              its entry in the index
 - research/<slug>/index.html          the page
 - public/research/<slug>/             the figures, as WebP
-- togawa-test-files.tar.gz            the models' files, outside the repository
+- <archive>.tar.gz                    the models' files, outside the repository
                                       (next to the source folder's article.html)
 
 The models' files are too large for git. The archive is an asset of the GitHub
@@ -42,24 +42,78 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/work/togawa-site")
-SLUG = "togawa-test/claude-opus-5-6"
+if len(sys.argv) != 3:
+    sys.exit(__doc__)
+RUN, SOURCE = sys.argv[1], os.path.expanduser(sys.argv[2])
+SLUG = f"togawa-test/{RUN}"
 FILES = f"/research/{SLUG}/files"
 
 spec = importlib.util.spec_from_file_location("import_blog", os.path.join(ROOT, "scripts", "import-blog.py"))
 blog = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(blog)
 
-ARTICLE = {
-    "slug": SLUG,
-    "date": "2026-12-22",
-    "kind": {"zh": "评测", "en": "Benchmark"},
-    "title": {"zh": "丰川测试：Claude Opus 5.6", "en": "The Togawa Test: Claude Opus 5.6"},
-    "summary": {
-        "zh": "13 道题全考。动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。",
-        "en": "All 13 questions. Opus 5.6 wins on words and reasoning, GPT-6.3 Astra on drawing and modelling. The seven they both sat end 3 : 3 : 1.",
+# One entry per article: its date, titles and summary, the models whose files it carries,
+# the archive's name, the figures' alt texts, and the English of its folded parts.
+RUNS = {
+    "claude-opus-5-6": {
+        "date": "2026-12-22",
+        "title": {"zh": "丰川测试：Claude Opus 5.6", "en": "The Togawa Test: Claude Opus 5.6"},
+        "summary": {
+            "zh": "13 道题全考。动嘴动脑，Opus 5.6 赢；动手画图，GPT-6.3 Astra 赢。7 道对比题打成 3 : 3 : 1。",
+            "en": "All 13 questions. Opus 5.6 wins on words and reasoning, GPT-6.3 Astra on drawing and modelling. The seven they both sat end 3 : 3 : 1.",
+        },
+        "models": {"opus-5.6": "Claude Opus 5.6", "gpt-6.3-astra": "GPT-6.3 Astra"},
+        "archive": "togawa-test-files",
+        "alts": {
+            "q2": "题2 对比：原图、Claude Opus 5.6 与 GPT-6.3 Astra 的 SVG 描图，下排为刘海放大",
+            "q3": "题3 对比：两个模型的函数描图，拉格朗日版与直线圆弧版",
+            "q4": "题4 对比：两个模型的 3D 祥子，正面、背面与特写",
+            "q5_views": "题5 对比：按动画截图机位渲染的祥子家",
+            "q5_plan": "题5 对比：平面图与剖切鸟瞰",
+            "q6": "题6：Claude Opus 5.6 的千早爱音手势模型",
+            "q7": "题7：galgame《第二声部》的画面",
+        },
+        "details_en": {
+            "《过门税》全文": "“The Threshold Tax”, full text",
+            "《七步》全文": "“Seven Steps”, full text",
+            "《声控灯》全文": "“The Sound-Activated Light”, full text",
+        },
+    },
+    "kimi-k3.2-flash": {
+        "date": "2026-12-25",
+        "title": {"zh": "丰川测试：Kimi K3.2 Flash", "en": "The Togawa Test: Kimi K3.2 Flash"},
+        "summary": {
+            "zh": "13 道题全考，和 Claude Opus 5.6、GPT-6.3 Astra 正面对比。写东西能看，画图崩了，一道第一都没拿到。",
+            "en": "All 13 questions, head to head with Claude Opus 5.6 and GPT-6.3 Astra. The writing holds up, the drawing falls apart, and it comes first in none.",
+        },
+        "models": {"kimi-k3.2-flash": "Kimi K3.2 Flash"},
+        "archive": "togawa-test-files-kimi-k3.2-flash",
+        "alts": {
+            "q2": "题2 对比：原图与三个模型的 SVG 描图，后两排为刘海放大",
+            "q3": "题3 对比：三个模型的函数描图，拉格朗日版与直线圆弧版",
+            "q4": "题4 对比：官方设定图与三个模型的 3D 祥子，正面、背面、脸部与演出服",
+            "q5_views": "题5 对比：三个模型按动画截图机位渲染的祥子家",
+            "q5_plan": "题5 对比：三个模型的平面图与剖切鸟瞰",
+            "q6": "题6 对比：原图、Claude Opus 5.6 与 Kimi K3.2 Flash 的千早爱音手势模型",
+            "q7": "题7：galgame《雨停之后，与你同路》的画面",
+        },
+        "details_en": {
+            "《钟塔收不走的名字》全文": "“The Names the Bell Tower Could Not Take”, full text",
+            "《七步成词》全文": "“A Lyric in Seven Steps”, full text",
+            "《小满》全文": "“Xiaoman”, full text",
+        },
     },
 }
+META = RUNS[RUN]
+ARTICLE = {
+    "slug": SLUG,
+    "date": META["date"],
+    "kind": {"zh": "评测", "en": "Benchmark"},
+    "title": META["title"],
+    "summary": META["summary"],
+}
+ALTS = META["alts"]
+MODELS = META["models"]
 
 # Question -> (short title for the contents, English heading, English short title).
 QUESTIONS = {
@@ -79,28 +133,14 @@ QUESTIONS = {
     "summary": ("总结", "Summary", "Summary"),
 }
 
-ALTS = {
-    "q2": "题2 对比：原图、Claude Opus 5.6 与 GPT-6.3 Astra 的 SVG 描图，下排为刘海放大",
-    "q3": "题3 对比：两个模型的函数描图，拉格朗日版与直线圆弧版",
-    "q4": "题4 对比：两个模型的 3D 祥子，正面、背面与特写",
-    "q5_views": "题5 对比：按动画截图机位渲染的祥子家",
-    "q5_plan": "题5 对比：平面图与剖切鸟瞰",
-    "q6": "题6：Claude Opus 5.6 的千早爱音手势模型",
-    "q7": "题7：galgame《第二声部》的画面",
-}
-
 DETAILS_EN = {
     "完整回答": "full answer",
-    "《过门税》全文": "“The Threshold Tax”, full text",
-    "《七步》全文": "“Seven Steps”, full text",
     "角色文档节选：丰川祥子": "One character file: Togawa Sakiko",
     "第二问：二创 Agent 框架设计，全文": "Second part: design of a fan-fiction agent, full text",
     "试卷全文": "The exam, full text",
     "答案与解析全文": "Answers and explanations, full text",
-    "《声控灯》全文": "“The Sound-Activated Light”, full text",
 }
-
-MODELS = {"opus-5.6": "Claude Opus 5.6", "gpt-6.3-astra": "GPT-6.3 Astra"}
+DETAILS_EN.update(META["details_en"])
 
 
 def same(value):
@@ -292,7 +332,7 @@ def plain(blocks: list[dict]) -> str:
 
 def archive(manifest: list[dict]) -> None:
     """files/ as a reproducible .tar.gz, only what the manifest lists."""
-    path = os.path.join(SOURCE, "togawa-test-files.tar.gz")
+    path = os.path.join(SOURCE, f"{META['archive']}.tar.gz")
     with open(path, "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as zipped, \
             tarfile.open(fileobj=zipped, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for name in sorted(f["path"] for f in manifest):

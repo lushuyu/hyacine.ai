@@ -59,3 +59,12 @@
 
 /research/togawa-test/claude-opus-5-6/files/*.sh
   Content-Type: text/plain; charset=utf-8
+
+/research/togawa-test/kimi-k3.2-flash/files/*.md
+  Content-Type: text/plain; charset=utf-8
+
+/research/togawa-test/kimi-k3.2-flash/files/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+/research/togawa-test/kimi-k3.2-flash/files/*.py
+  Content-Type: text/plain; charset=utf-8
