@@ -1,6 +1,18 @@
 import { brief, labels, teams, useHatb, type Estimate, type Gains } from './hatb-data'
 import type { Language } from '@/lib/language'
 
+// One colour per model, in the order the data lists them.
+export const hue = (index: number) => ['var(--violet)', 'var(--amber)'][index] ?? 'var(--ink)'
+
+// Which colour is which model.
+export function ModelKey({ models }: { models: { id: string; name: string; color: string }[] }) {
+  return (
+    <ul className="hatb-key">
+      {models.map(({ id, name, color }) => <li key={id} lang="en" style={{ color }}><i />{name}</li>)}
+    </ul>
+  )
+}
+
 export function signed(value: number) {
   const magnitude = Math.abs(value).toFixed(1)
   return magnitude === '0.0' ? magnitude : (value < 0 ? '−' : '+') + magnitude
@@ -37,24 +49,32 @@ export function Whisker({ value, limit }: { value?: Estimate; limit: number }) {
 // The index so far, one row per team shape; the caller names the benchmark.
 export function HatbPreview({ lang }: { lang: Language }) {
   const { sample, models } = useHatb()
-  const { pooled, progress } = models[0]
-  const { done, planned } = progress.total
   const zh = lang === 'zh'
-  const limit = extent(pooled)
+  const hued = models.map((model, i) => ({ ...model, color: hue(i) }))
+  // A model joins once it has an index to show.
+  const scored = hued.filter(({ pooled }) => pooled.some(Boolean))
+  const seen = scored.length ? scored : hued.slice(0, 1)
+  const limit = extent(seen.flatMap(({ pooled }) => pooled))
+  const finished = models.every(({ progress: { total } }) => total.planned && total.done >= total.planned)
   return (
     <>
       {sample && <span className="hatb-sample">示例数据 · Sample data</span>}
-      <div className="hatb-mini">
+      {seen.length > 1 && <ModelKey models={seen} />}
+      <div className="hatb-mini" style={{ gridTemplateColumns: `max-content minmax(0, 1fr) repeat(${seen.length}, 46px)` }}>
         <span>HATI (pp)</span>
         {teams.map((team, i) => (
           <div key={team}>
             <span>{(brief[team] ?? labels[team])[lang]}</span>
-            <Whisker value={pooled[i]} limit={limit} />
-            <span>{pooled[i] ? signed(pooled[i].hati) : '—'}</span>
+            <div className="hatb-mini-marks" data-count={seen.length}>
+              {seen.map(({ id, color, pooled }) => <div key={id} style={{ color }}><Whisker value={pooled[i]} limit={limit} /></div>)}
+            </div>
+            {seen.map(({ id, color, pooled }) => (
+              <span key={id} className="hatb-mini-value" style={seen.length > 1 ? { color } : undefined}>{pooled[i] ? signed(pooled[i].hati) : '—'}</span>
+            ))}
           </div>
         ))}
       </div>
-      {!(planned && done >= planned) && (
+      {!finished && (
         <p className="hatb-mini-note">{zh ? '仍在运行，结果可能不准确 · 跑完后开源' : 'Still running; results may be wrong · Open source when finished'}</p>
       )}
     </>
