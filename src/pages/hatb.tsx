@@ -140,9 +140,8 @@ function Glance({ models, lang }: { models: Hued[]; lang: Language }) {
   const zh = lang === 'zh'
   return (
     <div className="hatb-glance">
-      {models.map(({ id, name, color, progress, pooled, usage, live }) => {
+      {models.map(({ id, name, color, progress, pooled, solo, usage, live }) => {
         const { done, planned } = progress.total
-        const solo = usage.rows.find(({ code }) => code === 'S0')
         const best = teams.map((code, i) => ({ code, value: pooled[i]?.hati })).filter((t) => t.value !== undefined)
           .sort((a, b) => b.value! - a.value!)[0]
         return (
@@ -153,7 +152,7 @@ function Glance({ models, lang }: { models: Hued[]; lang: Language }) {
               <span>{planned ? <>{done}<small> / {planned}</small></> : '—'}</span>
             </div>
             <dl>
-              <div><dt>{zh ? '单干通过率' : 'Solo pass rate'}</dt><dd>{percent(solo?.rate)}</dd></div>
+              <div><dt>{zh ? '单干通过率' : 'Solo pass rate'}</dt><dd>{percent(solo)}</dd></div>
               <div><dt>{zh ? '最高 HATI' : 'Highest HATI'}</dt><dd>{best ? signed(best.value!) : '—'}{best && <small>{(nick[best.code] ?? labels[best.code])[lang]}</small>}</dd></div>
               <div><dt>{zh ? '已花费' : 'Spent so far'}</dt><dd>{money(live?.cost?.usd ?? usage.total?.spent)}</dd></div>
             </dl>
