@@ -83,7 +83,7 @@ RUNS = {
         "date": "2026-12-25",
         "title": {"zh": "丰川测试：Kimi K3.2 Flash", "en": "The Togawa Test: Kimi K3.2 Flash"},
         "summary": {
-            "zh": "13 道题全考，和 Claude Opus 5.6、GPT-6.3 Astra 正面对比。写东西能看，画图崩了，一道第一都没拿到。",
+            "zh": "13 道题全考，和 Claude Opus 5.6、GPT-6.3 Astra 正面对比。写东西不错，画图崩了，一道第一都没拿到。",
             "en": "All 13 questions, head to head with Claude Opus 5.6 and GPT-6.3 Astra. The writing holds up, the drawing falls apart, and it comes first in none.",
         },
         "models": {"kimi-k3.2-flash": "Kimi K3.2 Flash"},
