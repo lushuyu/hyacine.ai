@@ -5,6 +5,11 @@ import { useEffect, useState } from 'react'
 // service, and a snapshot of its runs that the overview reads.
 export const studies = [
   {
+    href: '/research/bench-kimi-k3.2-flash/',
+    name: 'Kimi K3.2 Flash',
+    snapshot: import.meta.env.VITE_BENCH_KIMI_SNAPSHOT ?? 'https://bench.hyacine.ai/m/kimi-k3.2-flash/api/snapshot',
+  },
+  {
     href: '/research/bench-muse-glimmer-1.5/',
     name: 'Muse-Glimmer-1.5',
     snapshot: import.meta.env.VITE_BENCH_MUSE_GLIMMER_SNAPSHOT ?? 'https://bench.hyacine.ai/m/muse-glimmer-1.5/api/snapshot',
@@ -84,7 +89,8 @@ function read(study: Study, data: Snapshot): Result {
       ci: finite(entry.ci) ? entry.ci : undefined,
       done, total,
       running: entry.status !== 'done',
-      perAttempt: finite(entry.cost?.per_attempt) ? entry.cost.per_attempt : undefined,
+      // A model without a public price reports none, or zero: neither is a cost.
+      perAttempt: finite(entry.cost?.per_attempt) && entry.cost.per_attempt > 0 ? entry.cost.per_attempt : undefined,
       seconds: finite(entry.median_dur) ? entry.median_dur : undefined,
     }
     if (entry.status !== 'done') complete = false
